@@ -382,7 +382,7 @@ html,body{width:100%;height:100%;margin:0;overscroll-behavior:none;background:#0
 #hand .card.hand-reorder-target{outline:2px solid #f3bc5e;outline-offset:2px}
 
 /* Multiplayer chat and voice controls */
-#mpSocial{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:12000;display:none;font:600 13px system-ui;color:#f7f1df}
+#mpSocial{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:12000;display:none;align-items:center;gap:4px;font:600 13px system-ui;color:#f7f1df}
 #mpSocial .mpSocialBtn{border:1px solid #c5a76b;background:linear-gradient(145deg,#3a3021,#17130f);color:#fff4d5;border-radius:999px;padding:10px 14px;box-shadow:0 5px 20px #0009;margin-left:5px}
 #mpChatPanel{display:none;position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:12001;width:min(340px,calc(100vw - 20px));height:min(390px,58vh);background:#171714f5;border:1px solid #9d814c;border-radius:14px;box-shadow:0 12px 40px #000b;overflow:hidden;backdrop-filter:blur(12px)}
 #mpChatPanel.open{display:flex;flex-direction:column}#mpChatHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#302719;border-bottom:1px solid #80683e;font-weight:800}
@@ -1718,7 +1718,8 @@ document.addEventListener('visibilitychange',()=>{if(MP.mq&&MP.mq.presence)MP.mq
 
 /* ===== Room identity, text chat and WebRTC voice ===== */
 const mpSocialState={voice:false,stream:null,pcs:{},pendingCandidates:{},unread:0,chatOpen:false,history:[]};
-function mpSocialVisible(){const el=$('mpSocial');if(el)el.style.display=(MP.role&&MP.mq)?'block':'none';}
+function mpSocialVisible(){const el=$('mpSocial');if(!el)return;const show=!!(MP.role&&MP.mq);el.style.display=show?'flex':'none';if(!show)return;const dice=$('rollBtn');if(dice){const r=dice.getBoundingClientRect();el.style.position='fixed';el.style.left='auto';el.style.right=Math.max(8,innerWidth-r.right)+'px';el.style.bottom=Math.max(8,innerHeight-r.top+8)+'px';}}
+addEventListener('resize',()=>{if($('mpSocial')?.style.display!=='none')mpSocialVisible();});
 function mpChatToggle(){mpSocialState.chatOpen=!mpSocialState.chatOpen;$('mpChatPanel')?.classList.toggle('open',mpSocialState.chatOpen);if(mpSocialState.chatOpen){mpSocialState.unread=0;$('mpChatUnread').textContent='';$('mpChatInput')?.focus();}}
 function mpChatRender(m){const log=$('mpChatLog');if(!log)return;const row=document.createElement('div');row.className='mpChatLine';const b=document.createElement('b');b.textContent=(m.name||'Player')+': ';const t=document.createElement('span');t.textContent=m.text||'';const tm=document.createElement('time');tm.textContent=new Date(m.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});row.append(b,t,tm);log.appendChild(row);while(log.children.length>100)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;}
 function mpChatReceive(m){if(!m||m.t!=='chat')return;mpChatRender(m);if(!mpSocialState.chatOpen&&m.id!==MP.id){mpSocialState.unread++;$('mpChatUnread').textContent=' · '+mpSocialState.unread;}}
