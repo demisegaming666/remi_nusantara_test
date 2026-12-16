@@ -1722,7 +1722,7 @@ function mpSocialVisible(){const el=$('mpSocial');if(el)el.style.display=(MP.rol
 function mpChatToggle(){mpSocialState.chatOpen=!mpSocialState.chatOpen;$('mpChatPanel')?.classList.toggle('open',mpSocialState.chatOpen);if(mpSocialState.chatOpen){mpSocialState.unread=0;$('mpChatUnread').textContent='';$('mpChatInput')?.focus();}}
 function mpChatRender(m){const log=$('mpChatLog');if(!log)return;const row=document.createElement('div');row.className='mpChatLine';const b=document.createElement('b');b.textContent=(m.name||'Player')+': ';const t=document.createElement('span');t.textContent=m.text||'';const tm=document.createElement('time');tm.textContent=new Date(m.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});row.append(b,t,tm);log.appendChild(row);while(log.children.length>100)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;}
 function mpChatReceive(m){if(!m||m.t!=='chat')return;mpChatRender(m);if(!mpSocialState.chatOpen&&m.id!==MP.id){mpSocialState.unread++;$('mpChatUnread').textContent=' · '+mpSocialState.unread;}}
-function mpChatSend(e){if(e)e.preventDefault();const input=$('mpChatInput'),text=(input?.value||'').trim();if(!text||!MP.mq||!MP.role)return false;MP.mq.pub(base()+'/chat',{text});input.value='';return false;}
+function mpChatSend(e){if(e){e.preventDefault();e.stopPropagation();}const input=$('mpChatInput'),text=(input?.value||'').trim();if(!text||!MP.mq||!MP.role)return false;try{MP.mq.pub(base()+'/chat',{text});input.value='';}catch(err){console.warn('Chat send failed',err);toast('Could not send chat message. Check room connection.');}return false;}
 function mpVoiceStatus(t){const el=$('mpVoiceState');if(el)el.textContent=t;}
 function mpPtt(on){if(!mpSocialState.voice)return;mpSocialState.stream?.getAudioTracks().forEach(t=>t.enabled=!!on);const b=$('mpPtt');if(b)b.classList.toggle('active',!!on);}
 function mpRtcSend(to,signal){if(MP.mq&&MP.mq.open)MP.mq.pub(base()+'/rtc',{to,signal});}
@@ -1743,6 +1743,8 @@ setInterval(()=>{if(MP.role&&MP.mq)mpSocialVisible();},1500);
 // private unless explicitly exposed on window; publish the four UI callbacks.
 window.mpChatToggle=mpChatToggle;
 window.mpChatSend=mpChatSend;
+// Capture Enter inside the chat field before any game-level keyboard handling.
+document.addEventListener('keydown',function(ev){if(ev.target&&ev.target.id==='mpChatInput'&&(ev.key==='Enter'||ev.keyCode===13)){ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();mpChatSend(ev);}},true);
 window.mpVoiceToggle=mpVoiceToggle;
 window.mpPtt=mpPtt;
 
@@ -1757,7 +1759,7 @@ window.mpPtt=mpPtt;
   <header id="mpChatHead"><span>Room chat</span><button type="button" class="mpSocialBtn" onclick="mpChatToggle()" style="margin:0;padding:4px 9px">Close</button></header>
   <div id="mpChatLog" aria-live="polite"></div>
   <div id="mpVoiceState">Voice is off. Enable your microphone to talk.</div>
-  <form id="mpChatForm" onsubmit="return mpChatSend(event)"><input id="mpChatInput" maxlength="500" autocomplete="off" placeholder="Write a message…"><button id="mpChatSend" type="submit">Send</button></form>
+  <div id="mpChatForm"><input id="mpChatInput" type="text" enterkeyhint="send" maxlength="500" autocomplete="off" placeholder="Write a message…"><button id="mpChatSend" type="button" onclick="mpChatSend()">Send</button></div>
 </section>
 <div id="mpRemoteAudio" style="display:none"></div>
 
