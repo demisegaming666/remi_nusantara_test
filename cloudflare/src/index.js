@@ -251,7 +251,7 @@ export class RemiRoom {
     if (!room) return;
     for (const ws of this.sockets()) {
       const a = this.attachment(ws);
-      if (now - (a.lastSeen || a.connectedAt || now) > (a.background ? 120000 : 45000)) {
+      if (now - (a.lastSeen || a.connectedAt || now) > (a.background ? 300000 : 180000)) {
         try { ws.close(4000, 'heartbeat timeout'); } catch {}
       }
     }
@@ -266,5 +266,5 @@ export class RemiRoom {
     }
     if (this.sockets().length) this.scheduleAlarm();
   }
-  scheduleAlarm() { this.ctx.storage.setAlarm(Date.now() + 8000).catch(() => {}); }
+  scheduleAlarm() { this.ctx.storage.setAlarm(Date.now() + 15000).catch(() => {}); }
 }
