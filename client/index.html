@@ -369,7 +369,15 @@ html,body{width:100%;height:100%;margin:0;overscroll-behavior:none;background:#0
 .score-popup[hidden]{display:none!important}
 .score-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .score-popup #scores{display:grid;gap:5px;font-size:11px}
-#hand .card{touch-action:pan-y;cursor:grab}
+/* Readable accumulated-score popup: override the generic .info dark-text rules. */
+.score-popup{background:#fff8e9!important;color:#20251c!important;border:1px solid #b88a42!important;box-shadow:0 12px 30px #000b!important}
+.score-popup,.score-popup *{color:#20251c!important}
+.score-popup-head{border-bottom:1px solid #d9c7a6;padding-bottom:7px}
+.score-popup-head b{font-weight:900;letter-spacing:.5px}
+.score-popup #scores>div{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:5px 7px;background:#f0e5d0;border:1px solid #dfcfb2;border-radius:6px;font-weight:700}
+.score-popup #scores strong{color:#145b3b!important;font-weight:900}
+
+#hand .card{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #hand .card.hand-reorder-drag{opacity:.35}
 #hand .card.hand-reorder-target{outline:2px solid #f3bc5e;outline-offset:2px}
 </style>
@@ -1320,7 +1328,7 @@ const hand=$('hand'),tbl=document.querySelector('.table');let dr=null;
  const handEl=$('hand'); if(!handEl)return;
  let reorder=null;
  handEl.addEventListener('pointerdown',e=>{
-   const card=e.target.closest('.card'); if(!card||G.turn!==0||G.roundOver)return;
+   const card=e.target.closest('.card'); if(!card||G.roundOver||window._dealing)return;
    const idMatch=/'(.+?)'/.exec(card.getAttribute('onclick')||''); if(!idMatch)return;
    reorder={id:idMatch[1],x:e.clientX,y:e.clientY,active:false};
  });
