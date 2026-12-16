@@ -398,9 +398,15 @@ html,body{width:100%;height:100%;margin:0;overscroll-behavior:none;background:#0
 <div class="toast" id="toast"></div>
 <div class="modal" id="profileModal">
 <div class="dialog">
-<h2>☕ LIECAR 14 YEARS · REMI NUSANTARA</h2>
-<p>Choose your name. The other names are drawn at random for the CPU players.</p><div class="lvrow"><span>Level</span><button class="lvchip" data-lv="easy" onclick="setLevel('easy')">Easy</button><button class="lvchip" data-lv="normal" onclick="setLevel('normal')">Normal</button><button class="lvchip" data-lv="hard" onclick="setLevel('hard')">Hard</button></div><div class="lvdesc" id="lvdesc"></div>
+<h2>☕ PLAYER PROFILE</h2>
+<p>Create your player identity. Your Player ID stays the same when you change your name.</p>
+<div class="rrow"><label for="profileName">Player name</label><input class="otain" id="profileName" maxlength="24" autocomplete="nickname" placeholder="Your display name"></div>
+<div class="rrow"><label for="profileUsername">Username</label><input class="otain" id="profileUsername" maxlength="20" autocapitalize="none" autocomplete="username" placeholder="username (letters, numbers, _)"></div>
+<div class="rrow"><span>Player ID</span><b id="profilePlayerId" style="color:var(--gold)">RN-———</b></div>
+<div class="lvrow"><span>CPU level</span><button class="lvchip" data-lv="easy" onclick="setLevel('easy')">Easy</button><button class="lvchip" data-lv="normal" onclick="setLevel('normal')">Normal</button><button class="lvchip" data-lv="hard" onclick="setLevel('hard')">Hard</button></div><div class="lvdesc" id="lvdesc"></div>
 <div id="profileList" style="margin:10px 0;max-height:300px;overflow:auto"></div>
+<button class="action" style="width:100%;margin-top:8px" onclick="savePlayerProfileAndStart()">Save profile & continue</button>
+<small style="display:block;margin-top:8px;opacity:.75">Guest profile · saved on this device only. Clearing browser data may erase it. Cloud sync and global username reservation are not included yet.</small>
 </div>
 </div>
 <div class="modal" id="settingsModal">
@@ -595,28 +601,19 @@ function playSFX(type){
  }
  return playSFXSynth(type);
 }
-const PLAYER_NAMES = ['Bara','Star','Anangan','Huden','Aweg','Berla','Highig','Alfi le','Uyab','Mas Aka'];
 let savedProfiles = []; try { savedProfiles = JSON.parse(localStorage.getItem('remi_profiles_v19') || '[]'); } catch(e) {}
-let profiles = PLAYER_NAMES.map(n => { let f = savedProfiles.find(p => p.name === n); return {name:n, wins:(f&&f.wins)||0, score:(f&&f.score)||0}; }), currentProfileIndex = 0;
-function renderProfiles() {
-    let listHtml = profiles.map((p, idx)=>`
-        <div class="profile-card" onclick="selectProfile(${idx})">
-            <div><b>👤 ${p.name}</b><br><small>Wins: ${p.wins} | Total Score: ${p.score}</small></div>
-            <button class="action secondary" style="padding:4px 8px;font-size:9px">Pilih</button>
-        </div>
-    `).join('');
-    document.getElementById('profileList').innerHTML = listHtml;
-}
-function selectProfile(idx) {
-    currentProfileIndex = idx; let p = profiles[idx];
-    document.getElementById('headerPlayerName').textContent = 'REMI — ' + p.name.toUpperCase();
-    document.getElementById('profileStats').textContent = `Wins: ${p.wins} | Poin: ${p.score}`;
-    document.getElementById('profileModal').classList.remove('show'); initAudio(); startGame();
-}
+const makePlayerId=()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return 'RN-'+Array.from(a,b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('')};
+const cleanUsername=v=>String(v||'').trim().replace(/^@/,'').toLowerCase();
+let playerProfile=null;try{playerProfile=JSON.parse(localStorage.getItem('remi_player_profile_v1')||'null')}catch(e){}
+if(!playerProfile||!playerProfile.playerId){const legacy=savedProfiles.reduce((a,p)=>({wins:a.wins+(Number(p.wins)||0),score:a.score+(Number(p.score)||0)}),{wins:0,score:0});playerProfile={playerId:makePlayerId(),name:'',username:'',wins:legacy.wins,score:legacy.score,createdAt:Date.now()};}
+let profiles=[playerProfile],currentProfileIndex=0;
+function renderProfiles(){const n=document.getElementById('profileName'),u=document.getElementById('profileUsername'),id=document.getElementById('profilePlayerId');if(n)n.value=playerProfile.name||'';if(u)u.value=playerProfile.username||'';if(id)id.textContent=playerProfile.playerId;const list=document.getElementById('profileList');if(list)list.innerHTML=playerProfile.name?`<div class="profile-card" style="cursor:default"><div><b>👤 ${playerProfile.name}</b><br><small>@${playerProfile.username||'username'} · Wins: ${playerProfile.wins||0} · Points: ${playerProfile.score||0}</small><br><small>${playerProfile.playerId}</small></div></div>`:'';}
+function savePlayerProfileAndStart(){const name=String(document.getElementById('profileName').value||'').trim().replace(/\s+/g,' '),username=cleanUsername(document.getElementById('profileUsername').value);if(name.length<2||name.length>24){toast('Player name must be 2–24 characters');return}if(!/^[a-z0-9_]{3,20}$/.test(username)){toast('Username must be 3–20 characters: letters, numbers or _');return}const oldId=playerProfile.playerId;playerProfile={...playerProfile,playerId:oldId,name,username,updatedAt:Date.now()};try{localStorage.setItem('remi_player_profile_v1',JSON.stringify(playerProfile));localStorage.setItem('remi_player_id',oldId)}catch(e){toast('Could not save profile on this device');return}profiles=[playerProfile];currentProfileIndex=0;document.getElementById('headerPlayerName').textContent='REMI — '+name.toUpperCase();document.getElementById('profileStats').textContent=`Wins: ${playerProfile.wins||0} | Poin: ${playerProfile.score||0}`;document.getElementById('profileModal').classList.remove('show');initAudio();startGame();}
+function selectProfile(){savePlayerProfileAndStart();}
 function saveGameManual() { localStorage.setItem('remi_saved_game_v18', JSON.stringify({G, currentProfileIndex, targetScoreSetting})); toast('Game disimpan!'); }
 function loadGameManual() {
     let saved = localStorage.getItem('remi_saved_game_v18'); if(!saved) { toast('Tidak ada data!'); return; }
-    let data = JSON.parse(saved); G = data.G; currentProfileIndex = data.currentProfileIndex; targetScoreSetting = data.targetScoreSetting; historyStack = [];
+    let data = JSON.parse(saved); G = data.G; currentProfileIndex = 0; targetScoreSetting = data.targetScoreSetting; historyStack = [];
     document.getElementById('settingsModal').classList.remove('show'); render(); toast('Game dimuat!');
 }
 
@@ -647,8 +644,8 @@ function undoMove() {
 function makeDeck(){let a=[];for(let d=0;d<(window.RULES?RULES.decks:2);d++)for(let s of suits)for(let r of ranks)a.push({id:'d'+d+s+r,rank:r,suit:s,deck:d,wild:false});return a}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startGame(){
-    let playerName = profiles[currentProfileIndex].name;
-    let cpuNames = shuffle(PLAYER_NAMES.filter(n => n !== playerName)).slice(0,RULES.players-1);
+    let playerName = playerProfile.name || 'Player';
+    let cpuNames = Array.from({length:RULES.players-1},(_,i)=>'CPU '+(i+1));
     const mk = (name, human) => ({name,human,hand:[],melds:[],score:0,discardJokerPenalty:0});
     G={round:1,players:[mk(playerName,true),...cpuNames.map(n=>mk(n,false))],dealer:0,turn:0,phase:'dice',deck:[],discard:[],lastDiscarder:null,drawn:false,drawSource:null,closeTakenFrom:[],roundOver:false,wild:null,diceUsed:false,mandatoryMeldCards:[],pentungEligibleCardIds:[],forbiddenPentungCardIds:[]};
     logLines=[]; historyStack=[]; playSFX('shuffle'); newRound(true);
@@ -1083,7 +1080,7 @@ function cpuTurn(expectedTurn, expectedPhase){
     const cpuIndex = G.turn;
     if(G.phase === 'dice') G.phase = 'draw';
     if(expectedPhase !== undefined && G.phase !== expectedPhase) return;
-    AI.step(cpuIndex);
+    Promise.resolve(AI.step(cpuIndex)).catch(err=>{console.error('CPU turn error:',err);if(!G.roundOver&&G.turn===cpuIndex){toast('Bot mengalami kendala. Coba lanjutkan giliran.');render();}});
 }
 
 function advanceCpuTurn(cpuIndex){
@@ -1114,7 +1111,7 @@ function triggerFireworks(){
 function finishRound(winner,s){
     clearCpuTimer();
     if(G.roundOver)return; G.roundOver=true; G.phase='over'; G.roundWinner=winner;
-    if(winner === 0) { if(s&&s.dead&&s.dead.length) playPentungOutcome(true); else playSFX('win'); profiles[currentProfileIndex].wins++; } else if(winner !== null) { if(G.closeTakenFrom&&G.closeTakenFrom.includes(0)) playPentungOutcome(false); else playSFX('lose'); }
+    if(winner === 0) { if(s&&s.dead&&s.dead.length) playPentungOutcome(true); else playSFX('win'); playerProfile.wins=(playerProfile.wins||0)+1; profiles[currentProfileIndex].wins=playerProfile.wins; } else if(winner !== null) { if(G.closeTakenFrom&&G.closeTakenFrom.includes(0)) playPentungOutcome(false); else playSFX('lose'); }
     let results=[], globalPentungBonus=0, pentungCards=[];
     if(winner!==null && s && s.dead.length>0){ pentungCards=[...s.dead]; globalPentungBonus=pentungCards.reduce((sum,c)=>sum+pentungCardPoints(c),0); }
     G.players.forEach((p,i)=>{
@@ -1129,7 +1126,7 @@ function finishRound(winner,s){
         p.score += (delta - jokerPen);
         results.push({name:p.name,delta,total:p.score,good:sc.good,bad:sc.bad,pentungPenalty,pentungBonus,pentungCardsList,discardJokerPenalty:jokerPen,sc,hand:[...p.hand],melds:p.melds.map(m=>[...m]),deadCards:[...sc.dead]});
     });
-    profiles[currentProfileIndex].score = G.players[0].score; localStorage.setItem('remi_profiles_v19', JSON.stringify(profiles));
+    playerProfile.score = G.players[0].score; profiles[currentProfileIndex].score=playerProfile.score; localStorage.setItem('remi_player_profile_v1', JSON.stringify(playerProfile));
     document.getElementById('profileStats').textContent = `Wins: ${profiles[currentProfileIndex].wins} | Poin: ${profiles[currentProfileIndex].score}`;
     render(); if(winner!==null) triggerFireworks();
     let champion=G.players.find(p=>p.score>=targetScoreSetting);
@@ -1304,7 +1301,7 @@ setSkin(SKIN);setLevel(LV);
 // ---- menu
 window.menuShow=()=>$('mainmenu').classList.add('show');
 window.menuNew=()=>{$('mainmenu').classList.remove('show');renderProfiles();$('profileModal').classList.add('show');startLoungeMusic()};
-window.menuLoad=()=>{if(!localStorage.getItem('remi_saved_game_v18')){toast('No saved game found');return}$('mainmenu').classList.remove('show');initAudio();loadGameManual();$('headerPlayerName').textContent='REMI — '+profiles[currentProfileIndex].name.toUpperCase();startLoungeMusic()};
+window.menuLoad=()=>{if(!playerProfile.name){renderProfiles();$('profileModal').classList.add('show');toast('Create your player profile first');return}if(!localStorage.getItem('remi_saved_game_v18')){toast('No saved game found');return}$('mainmenu').classList.remove('show');initAudio();loadGameManual();$('headerPlayerName').textContent='REMI — '+playerProfile.name.toUpperCase();startLoungeMusic()};
 window.menuOpt=()=>$('settingsModal').classList.add('show');window.menuHow=()=>$('howModal').classList.add('show');
 // ---- undo credits
 const _sg=startGame;window.startGame=function(){UC=0;return _sg()};
@@ -1582,6 +1579,20 @@ function plan(p,idx,hand,mand,o){let best=null;const vc=o.vc||visCounts(p);
   if(o.canClose&&rem.length>=1){const cl=closeChoice(opened,rem,o.forbid||[]);if(cl){const v=9000+pentungCardPoints(cl.dead[0])+op;if(!best||v>best.v)best={v,open,close:cl};return}}
   if(rem.length<2)return;const bd=bestDiscard(p,idx,rem,{vc,opened:opened.length>0,keepId:o.keepId});if(!bd)return;const v=op+bd.val;if(!best||v>best.v)best={v,open,discard:bd.card}};
  if(mand&&mand.length){coverPlans(hand,mand,30).forEach(pl=>{const u=new Set(pl.flat().map(c=>c.id));consider(pl,hand.filter(c=>!u.has(c.id)))})}else consider([],hand);return best}
+// Cooperative AI evaluation: identical scoring to deckValue(), but yields between
+// candidate-card simulations so rendering, input, and multiplayer networking can run.
+function aiYield(){return new Promise(resolve=>setTimeout(resolve,0))}
+async function deckValueCooperative(p,idx,vc){
+ const hand=p.hand,op=p.melds.reduce((s,m)=>s+meldPoints(m),0),Ut=Math.max(1,utot(p)),types=new Map(),add=(r,s)=>{const u=unseen(vc,r,s);if(u>0)types.set(r+s,{rank:r,suit:s,u})};
+ hand.forEach(c=>{if(c.wild)return;const r=RK[c.rank];if(runR(r))[-2,-1,1,2].forEach(d=>{if(runR(r+d))add(String(r+d),c.suit)});else if(JQK.includes(c.rank))JQK.forEach(x=>{if(x!==c.rank)add(x,c.suit)});else if(c.rank==='A')SU.forEach(s=>{if(s!==c.suit)add('A',s)})});
+ let sum=0,val=0,n=0;const opened=p.melds.length>0;
+ for(const t of types.values()){
+  const w=t.u/Ut;sum+=w;const bd=bestDiscard(p,idx,[...hand,{id:'sim'+t.rank+t.suit,rank:t.rank,suit:t.suit,deck:0,wild:false}],{vc,opened});val+=w*(op+(bd?bd.val:-50));
+  if(++n%2===0)await aiYield();
+ }
+ const wU=wildUnseen(vc);if(wU>0&&G.wild){const w=wU/Ut;sum+=w;const bd=bestDiscard(p,idx,[...hand,{id:'simwild',rank:G.wild.rank,suit:'♠',deck:0,wild:true}],{vc,opened});val+=w*(op+(bd?bd.val:-50));await aiYield()}
+ const base=evalHand(hand,vc).v-2;val+=Math.max(0,1-sum)*(op+base);return val
+}
 function deckValue(p,idx,vc){const hand=p.hand,op=p.melds.reduce((s,m)=>s+meldPoints(m),0),Ut=Math.max(1,utot(p)),types=new Map(),add=(r,s)=>{const u=unseen(vc,r,s);if(u>0)types.set(r+s,{rank:r,suit:s,u})};
  hand.forEach(c=>{if(c.wild)return;const r=RK[c.rank];if(runR(r))[-2,-1,1,2].forEach(d=>{if(runR(r+d))add(String(r+d),c.suit)});else if(JQK.includes(c.rank))JQK.forEach(x=>{if(x!==c.rank)add(x,c.suit)});else if(c.rank==='A')SU.forEach(s=>{if(s!==c.suit)add('A',s)})});
  let sum=0,val=0;const opened=p.melds.length>0;
@@ -1593,13 +1604,13 @@ function takeCards(p,idx,k){const taken=G.discard.splice(-k);p.hand.push(...take
  if(k===1){const c=taken[0];G.drawSource='single';G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.forbiddenPentungCardIds=[c.id];log(p.name+' ambil buangan '+c.rank+c.suit+'.')}
  else{G.drawSource='double';G.closeTakenFrom=[...new Set(taken.map(x=>x.discardedBy))].filter(x=>x!==undefined&&x!==null);G.mandatoryMeldCards=k===2?[taken[0]]:[taken[0],taken[1]];G.pentungEligibleCardIds=[taken[k-1].id];G.forbiddenPentungCardIds=[];log(p.name+' ambil '+k+' buangan '+taken.map(c=>c.rank+c.suit).join(' ')+'.')}
  AI.onTake(idx,taken)}
-function drawPhase(idx){const p=G.players[idx];if(!G.deck.length){finishDeckRound();return}
+async function drawPhase(idx){const p=G.players[idx];if(!G.deck.length){finishDeckRound();return}
  const vc=visCounts(p),pile=G.discard,top=pile[pile.length-1];let pick=0;
  if(LVL==='easy'||prof().easy){if(top&&!top.wild&&canFormMeld(top,p.hand)&&Math.random()<.7)pick=1}
- else if(pile.length){const dv=deckValue(p,idx,vc);let best=null;
+ else if(pile.length){const dv=await deckValueCooperative(p,idx,vc);if(G.roundOver||G.turn!==idx||G.phase!=='draw')return;let best=null;
   for(const k of [1,2,3]){if(pile.length<k)continue;if(k>1&&window.RULES&&RULES.multiPick===false)continue;const taken=pile.slice(-k),hand=[...p.hand,...taken],mand=k===2?[taken[0]]:k===3?[taken[0],taken[1]]:[];
    if(mand.length&&!canComplete(hand,mand))continue;
-   const pl=plan(p,idx,hand,mand,{vc,canClose:true,forbid:k===1?[taken[0].id]:[],keepId:(k===1&&window.RULES&&RULES.keepPicked!==false)?taken[0].id:null});if(pl&&(!best||pl.v>best.v))best={v:pl.v,k}}
+   const pl=plan(p,idx,hand,mand,{vc,canClose:true,forbid:k===1?[taken[0].id]:[],keepId:(k===1&&window.RULES&&RULES.keepPicked!==false)?taken[0].id:null});if(pl&&(!best||pl.v>best.v))best={v:pl.v,k};await aiYield();if(G.roundOver||G.turn!==idx||G.phase!=='draw')return}
   if(best&&best.v>dv+prof().margin)pick=best.k}
  if(pick)takeCards(p,idx,pick);else{p.hand.push(G.deck.pop());G.drawSource='deck';G.closeTakenFrom=[];G.forbiddenPentungCardIds=[];log(p.name+' ambil ombenan.')}
  G.phase='discard';render()}
@@ -1618,7 +1629,7 @@ function discardPhase(idx){const p=G.players[idx],vc=visCounts(p),mand=(G.mandat
  if(act.close){playSFX('pentung');finishRound(idx,act.close);return}
  if(p.hand.length>1&&act.discard)discardCard(idx,act.discard);advanceCpuTurn(idx)}
 const AI=window.AI={
- step(idx){PC=new Map();const p=G.players[idx];LVL=p.lv||window.LV||'normal';if(G.roundOver)return;if(G.phase==='draw')drawPhase(idx);else if(G.phase==='discard')discardPhase(idx)},
+ async step(idx){PC=new Map();const p=G.players[idx];LVL=p.lv||window.LV||'normal';if(G.roundOver)return;if(G.phase==='draw')await drawPhase(idx);else if(G.phase==='discard')discardPhase(idx)},
  onTake(i,cards){G.holds=G.holds||{};(G.holds[i]=G.holds[i]||[]).push(...cards.map(c=>({id:c.id,rank:c.rank,suit:c.suit})))},
  onDiscard(i,c){G.holds=G.holds||{};G.disc=G.disc||{};if(G.holds[i])G.holds[i]=G.holds[i].filter(k=>k.id!==c.id);(G.disc[i]=G.disc[i]||[]).push(c.rank+c.suit)},
  canComplete,evalHand,visCounts,PROF};
@@ -1638,8 +1649,8 @@ const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const load=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const serverURL=()=>{const saved=load('mp_server_url'),u=(saved&&!saved.includes('YOUR-WORKER'))?saved:MP_SERVER_URL;if(u.includes('YOUR-WORKER'))throw new Error('Multiplayer server is not configured.');return u.replace(/^https:/,'wss:').replace(/^http:/,'ws:').replace(/\/$/,'')};
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',SEATORD={4:[2,1,3],6:[3,1,5,2,4]};
-const MP=window.MP={on:false,role:null,room:'',id:load('mp_player_id')||('cl'+rid()),seat:0,n:4,name:'',peers:{},spectators:{},spectator:false,mq:null,lobby:[],started:false,joined:false,token:'',reconnecting:false,manualLeave:false};
-store('mp_player_id',MP.id);
+const MP=window.MP={on:false,role:null,room:'',id:load('remi_player_id')||playerProfile.playerId,seat:0,n:4,name:'',peers:{},spectators:{},spectator:false,mq:null,lobby:[],started:false,joined:false,token:'',reconnecting:false,manualLeave:false};
+MP.id=playerProfile.playerId;store('mp_player_id',MP.id);
 const base=()=>'/liecar14/'+MP.room;
 const toSeat=id=>G.players.findIndex(p=>p.peer===id);
 const pubAll=o=>MP.mq&&MP.mq.pub(base()+'/all',o),sendTo=(id,o)=>MP.mq&&MP.mq.pub(base()+'/c/'+id,o);
@@ -1652,18 +1663,18 @@ function expand(g){g.deck=Array.from({length:g.deckLen||0},(_,j)=>({id:'dk'+j,ra
 function MQ(url){const me=this;let ws,pingTimer,connectTimer;me.open=false;me.connect=()=>{return new Promise((resolve,reject)=>{try{ws=new WebSocket(url)}catch(e){reject(e);return}ws.onopen=()=>{me.open=true;clearTimeout(connectTimer);pingTimer=setInterval(()=>{if(me.open)try{ws.send(JSON.stringify({type:'ping'}))}catch(e){}},8000);resolve()};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(e){return}if(m.topic&&m.payload!==undefined)me.onmsg&&me.onmsg(m.topic,m.payload);else me.onmsg&&me.onmsg('/__system',JSON.stringify(m))};ws.onerror=()=>{};ws.onclose=()=>{me.open=false;clearInterval(pingTimer);me.onclose&&me.onclose()};connectTimer=setTimeout(()=>{if(!me.open){try{ws.close()}catch(e){}reject(new Error('Multiplayer connection timed out'))}},10000)})};me.presence=background=>{if(me.open)try{ws.send(JSON.stringify({type:'presence',background:!!background}))}catch(e){}};me.sub=()=>{};me.pub=(topic,payload)=>{if(me.open)try{ws.send(JSON.stringify({type:'pub',topic,payload}))}catch(e){}};me.close=()=>{me.open=false;clearInterval(pingTimer);try{ws.close(1000,'left room')}catch(e){}}}
 function roomSocket(role){const tok=MP.token||token();MP.token=tok;const key=(role==='host'?'mp_host_token_':'mp_player_token_')+MP.room;store(key,tok);const q=new URLSearchParams({role,id:MP.id,name:MP.name,token:tok,n:String(MP.n||4)});return new MQ(serverURL()+'/room/'+MP.room+'?'+q.toString())}
 const chip=()=>{const c=$('mpchip');if(!c)return;if(MP.on||MP.mq){c.style.display='block';c.textContent='● ONLINE · ROOM '+MP.room}else c.style.display='none'};
-const nameOpts=()=>PLAYER_NAMES.map(n=>`<option ${n===MP.name?'selected':''}>${n}</option>`).join('');
+
 function btns(h){$('mpBtns').innerHTML=h}
 function view(){const b=$('mpBody');if(!b)return;if(!MP.role){const lastRoom=load('mp_last_room'),lastRole=load('mp_last_role'),lastName=load('mp_last_name');const canResume=!!(lastRoom&&['host','client'].includes(lastRole));b.innerHTML='<div class="mpnote">Play with friends anywhere. Host a room, join with a code, or choose to reconnect to your previous room.</div>'+(canResume?'<div class="mpcode" style="font-size:18px">Last room: '+lastRoom+'</div><div class="mpnote">Saved player: '+(lastName||'Player')+' · '+(lastRole==='host'?'Host':'Player')+'</div>':'')+'<div class="mperr" id="mpErr"></div>';btns((canResume?'<button class="action" style="flex:1 1 100%" onclick="mpResumeLastRoom()">Rejoin last room</button>':'')+'<button class="action secondary" style="flex:1" onclick="closeModal();menuShow()">Back</button><button class="action secondary" style="flex:1" onclick="mpHostForm()">Host a room</button><button class="action" style="flex:1" onclick="mpJoinForm()">Join a room</button>');return}const list=()=>{const n=MP.n,rows=[];for(let i=0;i<n;i++){const L=(MP.lobby||[]).find(x=>x.seat===i);rows.push(L?`<div class="${L.name===MP.name?'me':''}">${L.name}${i===0?' (host)':''}</div>`:'<div class="empty">CPU</div>')}return '<div class="mplist">'+rows.join('')+'</div>'};if(MP.role==='host'){b.innerHTML='<div class="mpnote">Share this room code with your friends:</div><div class="mpcode">'+MP.room+'</div>'+list()+'<div class="mpnote">Friends join with the code. Start when everyone is in.</div><div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="mpConfirmLeave()">Exit lobby</button><button class="action secondary" style="flex:1" onclick="mpShare()">Share code</button><button class="action" style="flex:1" onclick="MP.startHosted()">Start game</button>')}else{b.innerHTML='<div class="mpnote">Connected to room <b>'+MP.room+'</b>. Waiting for the host to start the game…</div>'+list()+'<div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="mpConfirmLeave()">Leave room</button>')}}
-window.mpOpen=()=>{$('mainmenu').classList.remove('show');$('mpModal').classList.add('show');view()};const _menuShowSafe=window.menuShow;window.menuShow=()=>{if(MP.on||MP.role){$('mpModal').classList.add('show');window.mpConfirmLeave();return}if(_menuShowSafe)_menuShowSafe()};
+window.mpOpen=()=>{if(!playerProfile.name){renderProfiles();$('profileModal').classList.add('show');toast('Create your player profile first');return}$('mainmenu').classList.remove('show');$('mpModal').classList.add('show');view()};const _menuShowSafe=window.menuShow;window.menuShow=()=>{if(MP.on||MP.role){$('mpModal').classList.add('show');window.mpConfirmLeave();return}if(_menuShowSafe)_menuShowSafe()};
 const mpRuleRow=(k,label,vals)=>`<div class="rrow"><span>${label}</span>${vals.map(([v,t])=>`<button class="lvchip ${RULES[k]===v?'on':''}" onclick="mpSetRule('${k}',${typeof v==='string'?"'"+v+"'":v})">${t}</button>`).join('')}</div>`;
 const mpMaxHand=()=>Math.max(1,Math.min(14,Math.floor((52*(RULES.decks||2)-10)/(RULES.players||4))));
 window.mpSetRule=(k,v)=>{RULES[k]=v;if(k==='players'||k==='decks'){if((RULES.handSize||7)>mpMaxHand())RULES.handSize=mpMaxHand()}mpHostForm()};
-window.mpHostForm=()=>{$('mpBody').innerHTML='<div class="rrow"><span>Your name</span><select class="otain" id="mpName">'+nameOpts()+'</select></div>'+mpRuleRow('players','Players',[[4,'4'],[6,'6']])+mpRuleRow('decks','Decks',[1,2,3,4,5,6].map(n=>[n,String(n)]))+mpRuleRow('handSize','Cards per hand',[5,7,9,10,12,14].filter(n=>n<=mpMaxHand()).map(n=>[n,String(n)]))+mpRuleRow('target','Target score',[[5000,'5,000'],[10000,'10,000'],[20000,'20,000'],[50000,'50,000']])+mpRuleRow('keepPicked','Keep picked card',[[true,'On'],[false,'Off']])+mpRuleRow('multiPick','Take 2–3 cards',[[true,'Allowed'],[false,'Off']])+mpRuleRow('undo','Undo', [['earn','Earned'],['free','Unlimited']])+'<div class="mpnote">The host sets the rules for everyone. Recommended: 12–14 cards per hand with 2 decks. Available hand sizes adjust to deck count and player count.</div><div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="view_()">Back</button><button class="action" style="flex:1" onclick="mpCreate()">Create room</button>')};;
-window.view_=()=>{if(MP.on||MP.mq){view();return}MP.role=null;view()};window.mpJoinForm=()=>{$('mpBody').innerHTML='<div class="rrow"><span>Room code</span><input class="otain" id="mpCode" maxlength="6" placeholder="e.g. 1K7QF2" style="text-transform:uppercase;letter-spacing:4px;margin:0"></div><div class="rrow"><span>Your name</span><select class="otain" id="mpName">'+nameOpts()+'</select></div><div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="view_()">Back</button><button class="action" style="flex:1" onclick="mpJoin()">Join</button>')};
+window.mpHostForm=()=>{$('mpBody').innerHTML='<div class="rrow"><span>Player</span><b>'+playerProfile.name+' · '+playerProfile.playerId+'</b></div>'+mpRuleRow('players','Players',[[4,'4'],[6,'6']])+mpRuleRow('decks','Decks',[1,2,3,4,5,6].map(n=>[n,String(n)]))+mpRuleRow('handSize','Cards per hand',[5,7,9,10,12,14].filter(n=>n<=mpMaxHand()).map(n=>[n,String(n)]))+mpRuleRow('target','Target score',[[5000,'5,000'],[10000,'10,000'],[20000,'20,000'],[50000,'50,000']])+mpRuleRow('keepPicked','Keep picked card',[[true,'On'],[false,'Off']])+mpRuleRow('multiPick','Take 2–3 cards',[[true,'Allowed'],[false,'Off']])+mpRuleRow('undo','Undo', [['earn','Earned'],['free','Unlimited']])+'<div class="mpnote">The host sets the rules for everyone. Recommended: 12–14 cards per hand with 2 decks. Available hand sizes adjust to deck count and player count.</div><div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="view_()">Back</button><button class="action" style="flex:1" onclick="mpCreate()">Create room</button>')};;
+window.view_=()=>{if(MP.on||MP.mq){view();return}MP.role=null;view()};window.mpJoinForm=()=>{$('mpBody').innerHTML='<div class="rrow"><span>Player</span><b>'+playerProfile.name+' · '+playerProfile.playerId+'</b></div><div class="rrow"><span>Room code</span><input class="otain" id="mpCode" maxlength="6" placeholder="e.g. 1K7QF2" style="text-transform:uppercase;letter-spacing:4px;margin:0"></div><div class="mperr" id="mpErr"></div>';btns('<button class="action secondary" style="flex:1" onclick="view_()">Back</button><button class="action" style="flex:1" onclick="mpJoin()">Join</button>')};
 const err=t=>{const e=$('mpErr');if(e)e.textContent=t||''};
-window.mpCreate=async()=>{try{initAudio();startLoungeMusic()}catch(e){}MP.name=$('mpName').value;MP.n=RULES.players;MP.role='host';MP.manualLeave=false;MP.room='1'+Array.from({length:5},()=>CH[Math.random()*CH.length|0]).join('');MP.token=token();store('mp_player_token_'+MP.room,MP.token);store('mp_active_room',MP.room);store('mp_active_role','host');store('mp_active_name',MP.name);store('mp_last_room',MP.room);store('mp_last_role','host');store('mp_last_name',MP.name);err('Connecting…');try{MP.mq=roomSocket('host');MP.mq.onmsg=dispatch;MP.mq.onclose=()=>{if(!MP.manualLeave)reconnect()};await MP.mq.connect();MP.mq.sub(base()+'/h');MP.lobby=[{id:MP.id,name:MP.name,seat:0}];hostTimers();chip();view()}catch(e){MP.mq=null;MP.reconnecting=false;err('Connection interrupted. Retrying room connection…');reconnect()}};
-window.mpJoin=async()=>{try{initAudio();startLoungeMusic()}catch(e){}const nm=$('mpName').value,code=$('mpCode').value.trim().toUpperCase();if(!/^[1-6][A-HJ-NP-Z2-9]{5}$/.test(code)){err('Invalid room code');return}MP.name=nm;MP.room=code;MP.role='client';MP.manualLeave=false;MP.token=load('mp_player_token_'+MP.room)||token();store('mp_player_token_'+MP.room,MP.token);store('mp_active_room',MP.room);store('mp_active_role','client');store('mp_active_name',MP.name);store('mp_last_room',MP.room);store('mp_last_role','client');store('mp_last_name',MP.name);err('Connecting…');try{MP.mq=roomSocket('client');MP.mq.onmsg=dispatch;MP.mq.onclose=()=>{if(!MP.manualLeave)reconnect()};await MP.mq.connect();MP.mq.sub(base()+'/c/'+MP.id);MP.mq.sub(base()+'/all');MP.joined=false;MP.mq.pub(base()+'/h',{t:'join',id:MP.id,name:MP.name});clientTimers();chip();err('Joining…')}catch(e){MP.role=null;err(e.message)}};
+window.mpCreate=async()=>{try{initAudio();startLoungeMusic()}catch(e){}MP.name=playerProfile.name;MP.n=RULES.players;MP.role='host';MP.manualLeave=false;MP.room='1'+Array.from({length:5},()=>CH[Math.random()*CH.length|0]).join('');MP.token=token();store('mp_player_token_'+MP.room,MP.token);store('mp_active_room',MP.room);store('mp_active_role','host');store('mp_active_name',MP.name);store('mp_last_room',MP.room);store('mp_last_role','host');store('mp_last_name',MP.name);err('Connecting…');try{MP.mq=roomSocket('host');MP.mq.onmsg=dispatch;MP.mq.onclose=()=>{if(!MP.manualLeave)reconnect()};await MP.mq.connect();MP.mq.sub(base()+'/h');MP.lobby=[{id:MP.id,name:MP.name,seat:0}];hostTimers();chip();view()}catch(e){MP.mq=null;MP.reconnecting=false;err('Connection interrupted. Retrying room connection…');reconnect()}};
+window.mpJoin=async()=>{try{initAudio();startLoungeMusic()}catch(e){}const nm=playerProfile.name,code=$('mpCode').value.trim().toUpperCase();if(!/^[1-6][A-HJ-NP-Z2-9]{5}$/.test(code)){err('Invalid room code');return}MP.name=nm;MP.room=code;MP.role='client';MP.manualLeave=false;MP.token=load('mp_player_token_'+MP.room)||token();store('mp_player_token_'+MP.room,MP.token);store('mp_active_room',MP.room);store('mp_active_role','client');store('mp_active_name',MP.name);store('mp_last_room',MP.room);store('mp_last_role','client');store('mp_last_name',MP.name);err('Connecting…');try{MP.mq=roomSocket('client');MP.mq.onmsg=dispatch;MP.mq.onclose=()=>{if(!MP.manualLeave)reconnect()};await MP.mq.connect();MP.mq.sub(base()+'/c/'+MP.id);MP.mq.sub(base()+'/all');MP.joined=false;MP.mq.pub(base()+'/h',{t:'join',id:MP.id,name:MP.name});clientTimers();chip();err('Joining…')}catch(e){MP.role=null;err(e.message)}};
 window.mpShare=()=>{const t='Join my LIECAR Remi game! Room code: '+MP.room;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Room code copied'))};
 window.mpConfirmLeave=()=>{const host=MP.role==='host';$('mpBody').innerHTML='<div class="mpnote"><b>'+(host?'End this room and leave?':'Leave this room?')+'</b><br>'+(host?'Other players will be notified and disconnected from this session.':'You will disconnect from the current room. You can rejoin it later from the multiplayer menu.')+'</div>';btns('<button class="action secondary" style="flex:1" onclick="mpOpen()">Stay</button><button class="action" style="flex:1" onclick="mpLeave()">'+(host?'End room & exit':'Leave & exit')+'</button>')};
 window.mpLeave=()=>{MP.manualLeave=true;try{if(MP.role==='host'&&MP.mq)pubAll({t:'end'});else if(MP.role==='client'&&MP.mq)MP.mq.pub(base()+'/h',{t:'leave',id:MP.id})}catch(e){}MP.leave();$('mpModal').classList.remove('show');menuShow()};
@@ -1700,7 +1711,7 @@ const _mpFinishRound=window.finishRound;if(typeof _mpFinishRound==='function')wi
 const _mpStartGame=window.startGame;if(typeof _mpStartGame==='function')window.startGame=function(){const r=_mpStartGame.apply(this,arguments);if(MP.role==='host'&&MP.started)MP.push(true);return r};
 MP.onNote=(name,verb,cards,extra)=>{if(MP.role==='host'&&MP.started)pubAll({t:'note',name,verb,cards:(cards||[]).map(c=>({rank:c.rank,suit:c.suit})),extra})};MP.onRoll=rolls=>{if(MP.role==='host'&&MP.started)pubAll({t:'dice',rolls})};MP.onCeremony=()=>{if(MP.role==='host'&&MP.started)pubAll({t:'ceremony'})};MP.onRound=()=>{if(MP.role!=='host'||!MP.started)return;Object.keys(MP.peers).forEach(id=>{const k=toSeat(id);if(k>0)sendTo(id,{t:'round',snap:snapFor(k)})});const waiting=Object.keys(MP.spectators);for(const id of waiting){const k=G.players.findIndex((p,i)=>i>0&&!p.remote&&!MP.lobby.some(L=>L.seat===i));if(k<1)break;const sp=MP.spectators[id],p=G.players[k];p.name=sp.name;p.remote=true;p.peer=id;MP.lobby.push({id,name:sp.name,seat:k});delete MP.spectators[id];MP.peers[id]={seen:Date.now()};sendTo(id,{t:'takeover',seat:k,n:MP.n,name:sp.name,snap:snapFor(k),rules:RULES});}lobbyPush();MP.push(true)};MP.onCele=w=>{if(MP.role!=='host'||!MP.started)return;pubAll({t:'cele',w});if(window._remote)playPentungOutcome(w===0)};
 const _mpPlaySFX=window.playSFX;window.playSFX=function(type){if(MP.role==='host'&&MP.started&&!['win','lose','pentung'].includes(type))pubAll({t:'sfx',s:type});return _mpPlaySFX.apply(this,arguments)};
-MP.startHosted=()=>{if(MP.role!=='host'||MP.started)return;RULES.players=MP.n;$('mpModal').classList.remove('show');const hi=PLAYER_NAMES.indexOf(MP.name);selectProfile(hi>=0?hi:0);const used=new Set(MP.lobby.map(p=>p.name));G.players.forEach((p,i)=>{const L=MP.lobby.find(x=>x.seat===i);if(L){p.name=L.name;p.remote=i!==0;p.peer=i===0?null:L.id}else{if(used.has(p.name))p.name=PLAYER_NAMES.find(x=>!used.has(x));used.add(p.name)}});MP.started=true;MP.on=true;chip();render();Object.keys(MP.peers).forEach(id=>{const k=toSeat(id);if(k>0)sendTo(id,{t:'start',snap:snapFor(k),seat:k,rules:RULES})});MP.push(true)};
+MP.startHosted=()=>{if(MP.role!=='host'||MP.started)return;RULES.players=MP.n;$('mpModal').classList.remove('show');startGame();const used=new Set(MP.lobby.map(p=>p.name));G.players.forEach((p,i)=>{const L=MP.lobby.find(x=>x.seat===i);if(L){p.name=L.name;p.remote=i!==0;p.peer=i===0?null:L.id}else{if(used.has(p.name))p.name='CPU '+(i+1);used.add(p.name)}});MP.started=true;MP.on=true;chip();render();Object.keys(MP.peers).forEach(id=>{const k=toSeat(id);if(k>0)sendTo(id,{t:'start',snap:snapFor(k),seat:k,rules:RULES})});MP.push(true)};
 function execIntent(m){const k=toSeat(m.id);if(k<=0||!MP.started||G.turn!==k||G.roundOver||window._dealing)return;const n=G.players.length,msgs=[],rr=window.render,rt=window.toast,prevSel=[...selected],prof=JSON.stringify(profiles);window.render=()=>{};window.toast=t=>{msgs.push(t)};selected.clear();(m.ids||(m.idv?[m.idv]:[])).forEach(i=>selected.add(i));G=rot(JSON.parse(JSON.stringify(G)),k);window._rotK=k;window._remote=true;try{switch(m.a){case'draw':raw.drawFromDeck();break;case'take':m.n>1?raw.executeTakeMulti(m.n):raw.takeDiscard();break;case'discard':raw.discardSelected();break;case'meld':raw.layMeld();break;case'close':raw.tryClose();break}}catch(e){console.warn(e)}G=rot(G,n-k);window._rotK=0;window._remote=false;window.render=rr;window.toast=rt;selected.clear();prevSel.forEach(i=>selected.add(i));try{profiles=JSON.parse(prof)}catch(e){}if(msgs.length)sendTo(m.id,{t:'toast',msg:msgs[0]});render();MP.push(true)}
 const _ct=cpuTurn;window.cpuTurn=function(et,ep){if(MP.on&&MP.role==='host'){const p=G.players[G.turn];if(p&&p.remote)return}return _ct(et,ep)};const _r=render;window.render=function(){_r();if(MP.on&&MP.role==='host'&&!window._remote)MP.push()};
 function clientTimers(){if(timerStarted)return;timerStarted=true;every(()=>{MP.mq&&MP.mq.pub(base()+'/h',{t:'hb',id:MP.id})},8000);every(()=>{if(MP.pending&&!busy()){const s=MP.pending;MP.pending=null;applySnap(s)}},300)}
