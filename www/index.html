@@ -1502,7 +1502,7 @@ const _nr0=newRound;window.newRound=function(){const r=_nr0.apply(this,arguments
 /* ===== v14: persistent multiplayer (Cloudflare Durable Object WebSocket relay) ===== */
 (function(){
 const $=id=>document.getElementById(id);
-const MP_SERVER_URL='wss://reminusantara.demisegaming666.workers.dev'; // Set this to your deployed Cloudflare Worker.
+const MP_SERVER_URL='wss://remi-nusantara-test.demisegaming666.workers.dev'; // Set this to your deployed Cloudflare Worker.
 const rid=()=>Math.random().toString(36).slice(2,12);
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
