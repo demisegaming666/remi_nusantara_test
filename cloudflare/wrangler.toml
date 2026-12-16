@@ -1,4 +1,4 @@
-name = "remi-nusantara-multiplayer"
+name = "remi-nusantara-test"
 main = "src/index.js"
 compatibility_date = "2026-12-15"
 workers_dev = true
