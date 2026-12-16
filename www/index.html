@@ -1739,6 +1739,13 @@ const _mpSocialCreate=window.mpCreate;window.mpCreate=async function(){const r=a
 const _mpSocialResume=window.mpResumeLastRoom;window.mpResumeLastRoom=function(){const r=_mpSocialResume.apply(this,arguments);setTimeout(mpSocialVisible,700);return r};
 setInterval(()=>{if(MP.role&&MP.mq)mpSocialVisible();},1500);
 
+// The controls below use inline HTML handlers. Functions inside this IIFE are
+// private unless explicitly exposed on window; publish the four UI callbacks.
+window.mpChatToggle=mpChatToggle;
+window.mpChatSend=mpChatSend;
+window.mpVoiceToggle=mpVoiceToggle;
+window.mpPtt=mpPtt;
+
 })();
 </script>
 
