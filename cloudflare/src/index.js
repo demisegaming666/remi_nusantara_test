@@ -60,6 +60,7 @@ export class RemiRoom {
       if (room.hostToken !== token) return json({ error: 'Host identity rejected' }, 403);
       room.hostId = clientId;
       room.hostName = name;
+      room.hostDisconnectedAt = null;
       room.updatedAt = Date.now();
       await this.ctx.storage.put('room', room);
     } else {
@@ -83,10 +84,10 @@ export class RemiRoom {
       await this.ctx.storage.put('room', room);
     }
 
-    for (const existing of this.sockets()) {
+    const replacedSockets = this.sockets().filter(existing => {
       const ea = this.attachment(existing);
-      if (ea.role === role && ea.id === clientId) { try { existing.close(4001, 'replaced by reconnect'); } catch {} }
-    }
+      return ea.role === role && ea.id === clientId;
+    });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     const attachment = { role, id: clientId, name, token, connectedAt: Date.now(), lastSeen: Date.now() };
@@ -94,8 +95,12 @@ export class RemiRoom {
     server.serializeAttachment(attachment);
     this.scheduleAlarm();
     this.send(server, { t: 'connected', role, room: room.code, n: room.n });
+    // Accept the replacement before closing the old socket so its close event
+    // cannot be mistaken for a genuine host/player departure.
+    for (const existing of replacedSockets) { try { existing.close(4001, 'replaced by reconnect'); } catch {} }
 
     if (role === 'host') {
+      this.send(server, { t: 'lobby', players: room.lobby || [{ id: clientId, name: room.hostName || name, seat: 0 }], n: room.n });
       if (room.state) this.send(server, { t: 'restore', state: room.state, lobby: room.lobby, n: room.n, started: room.started });
       // Re-announce already connected clients to the resumed host.
       for (const p of Object.values(room.players)) if (p.connected) this.send(server, { t: 'join', id: p.id, name: p.name, resume: true });
@@ -106,9 +111,9 @@ export class RemiRoom {
       const host = this.findHostSocket(room.hostId);
       if (host) this.send(host, { t: 'join', id: clientId, name: player.name, resume: !!player.lastSeatResume });
       else if (room.state) {
-        // No host is connected: promote this returning/new client from the last
-        // persisted authoritative snapshot. The client rotates its local view.
-        await this.promote(server, clientId, room, player.seat);
+        // Keep the room recoverable during the host reconnect grace period.
+        // The alarm promotes a connected player only if the host stays away.
+        this.send(server, { t: 'host_lost', reconnecting: true });
       }
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -198,20 +203,12 @@ export class RemiRoom {
       return;
     }
     if (a.role === 'host' && room.hostId === a.id) {
+      room.hostDisconnectedAt = Date.now();
+      room.updatedAt = Date.now();
+      await this.ctx.storage.put('room', room);
       const notice = { t: 'host_lost', reconnecting: true };
       for (const target of this.sockets()) if (this.attachment(target).role === 'client') this.send(target, notice);
-      const candidate = this.sockets().find(target => this.attachment(target).role === 'client');
-      if (candidate && room.state) {
-        const ca = this.attachment(candidate);
-        const player = room.players[ca.id];
-        if (player) await this.promote(candidate, ca.id, room, player.seat);
-      } else {
-        room.formerHosts = room.formerHosts || {};
-        if (room.hostId && room.hostToken) room.formerHosts[room.hostId] = { token: room.hostToken, seat: 0, name: room.hostName };
-        room.hostId = null;
-        room.updatedAt = Date.now();
-        await this.ctx.storage.put('room', room);
-      }
+      this.scheduleAlarm();
     }
   }
 
@@ -226,6 +223,7 @@ export class RemiRoom {
       room.formerHosts[previousHostId] = { token: previousHostToken, seat: previousHostSeat, name: previousHostName };
     }
     room.hostId = id;
+    room.hostDisconnectedAt = null;
     room.hostToken = pToken(this.attachment(ws).token);
     room.hostName = this.attachment(ws).name || 'Player';
     for (const player of Object.values(room.players)) {
@@ -253,11 +251,20 @@ export class RemiRoom {
     if (!room) return;
     for (const ws of this.sockets()) {
       const a = this.attachment(ws);
-      if (now - (a.lastSeen || a.connectedAt || now) > (a.background ? 60000 : 16000)) {
+      if (now - (a.lastSeen || a.connectedAt || now) > (a.background ? 120000 : 45000)) {
         try { ws.close(4000, 'heartbeat timeout'); } catch {}
+      }
+    }
+    const current = await this.ctx.storage.get('room');
+    if (current?.hostDisconnectedAt && current.state && now - current.hostDisconnectedAt >= 45000 && !this.findHostSocket(current.hostId)) {
+      const candidate = this.sockets().find(target => this.attachment(target).role === 'client');
+      if (candidate) {
+        const ca = this.attachment(candidate);
+        const player = current.players[ca.id];
+        if (player) await this.promote(candidate, ca.id, current, player.seat);
       }
     }
     if (this.sockets().length) this.scheduleAlarm();
   }
-  scheduleAlarm() { this.ctx.storage.setAlarm(Date.now() + 4000).catch(() => {}); }
+  scheduleAlarm() { this.ctx.storage.setAlarm(Date.now() + 8000).catch(() => {}); }
 }
