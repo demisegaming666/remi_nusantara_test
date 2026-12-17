@@ -650,7 +650,7 @@ function pentungCardPoints(c){
 }
 
 let G={}, selected=new Set(), logLines=[], targetScoreSetting = 10000, historyStack = [];
-function pushHistory() { historyStack.push(JSON.parse(JSON.stringify(G))); if(historyStack.length > 10) historyStack.shift(); }
+function pushHistory() { historyStack.push(JSON.parse(JSON.stringify(G))); if(RULES.undo!=='free' && historyStack.length > 10) historyStack.shift(); }
 function undoMove() {
     clearCpuTimer();
     if(historyStack.length === 0) { toast('Tidak ada langkah!'); return; }
@@ -1863,11 +1863,19 @@ window.mpPtt=mpPtt;const _vms=$('mpVoiceMode');if(_vms)_vms.value=mpSocialState.
        selected.clear();render();MP.push(true);toast('Undo · Buangan pickup restored');return;
      }
    }
-   if(isOnline()){toast('Undo is only available immediately after taking multiple Buangan cards.');return}
-   return priorUndo.apply(this,arguments);
+   if(isOnline()){toast('Undo is only available immediately after taking multiple Buangan cards.');return;}
+   // Offline Undo is handled here directly so Unlimited mode cannot be blocked
+   // by the older earned-credit wrapper in the legacy handler chain.
+   if(RULES.undo!=='free' && UC<=0){toast('Win a round to unlock Undo');return;}
+   if(!historyStack.length){toast('Nothing to undo');return;}
+   if(RULES.undo!=='free')UC--;
+   clearCpuTimer();
+   G=JSON.parse(JSON.stringify(historyStack.pop()));
+   offlineMultiSnapshot=null;offlineMultiFingerprint=null;
+   selected.clear();render();toast('🔄 Undo!');return;
  };
  const oldR=window.render;
- window.render=function(){oldR.apply(this,arguments);const u=document.getElementById('undoBtn');if(u){if(isOnline()){u.disabled=!canUndoMulti();u.textContent='↶ Undo · Buangan'}else if(offlineMultiSnapshot){u.disabled=!canUndoMulti();u.textContent='↶ Undo · Buangan'}}};
+ window.render=function(){oldR.apply(this,arguments);const u=document.getElementById('undoBtn');if(u){if(isOnline()){u.disabled=!canUndoMulti();u.textContent='↶ Undo · Buangan'}else{const multi=canUndoMulti();const allowed=multi||((RULES.undo==='free'||UC>0)&&historyStack.length>0);u.disabled=!allowed;u.textContent=multi?'↶ Undo · Buangan':(RULES.undo==='free'?'↶ Undo · ∞':'↶ Undo · '+UC)}}};
  // Online clients receive an explicit eligibility flag; hand sorting must not affect Undo.
  const oldClientMsg=window.clientMsg;
  if(typeof oldClientMsg==='function')window.clientMsg=function(m){if(m&&m.t==='snap'){oldClientMsg.apply(this,arguments);MP.multiUndoAvailable=!!m.undoMulti;MP.multiUndoPlayer=m.undoMulti?MP.id:null;const u=document.getElementById('undoBtn');if(u){u.disabled=!canUndoMulti();u.textContent='↶ Undo · Buangan'}return}return oldClientMsg.apply(this,arguments)};
