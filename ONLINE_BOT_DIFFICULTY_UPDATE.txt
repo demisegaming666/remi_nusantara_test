@@ -1,0 +1,7 @@
+Remi Nusantara 1.1.5 — Online CPU Difficulty
+
+Host room setup now includes CPU bot difficulty: Easy, Normal, Hard.
+The host selection is stored as a multiplayer room rule and applied directly to every CPU seat. It does not depend on the host's offline difficulty preference.
+CPU difficulty is also reapplied when a player leaves and their seat becomes a CPU, and when the host restores or takes over a room.
+
+The existing 1.1.4 bot gameplay improvements are preserved. Client and www HTML files are identical. Cloudflare Worker source is unchanged; the difficulty is carried in the existing room rules/state messages.

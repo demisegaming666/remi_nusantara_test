@@ -1,0 +1,14 @@
+Remi Nusantara 1.1.6 — Round Rules
+
+1. Pentung reverses play direction.
+   - Clockwise becomes counterclockwise.
+   - Counterclockwise becomes clockwise.
+   - The new direction is retained for the following round.
+   - Applies whether the Pentung is made by a human player or a CPU, in offline and online modes.
+
+2. Joker cannot repeat consecutively.
+   - When a new round is prepared, the game compares the new joker's exact rank and suit with the previous round's joker.
+   - If it matches, another card is selected from the shuffled deck until a different rank+suit is used.
+   - The joker rank/suit is synchronized through the existing game state snapshots in online play.
+
+This update does not change scoring, card rules, CPU strategy, player-count logic, or Cloudflare Worker networking.

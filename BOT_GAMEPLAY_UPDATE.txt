@@ -1,0 +1,2 @@
+Remi Nusantara 1.1.4 bot gameplay improvements are retained in this package.
+See ONLINE_BOT_DIFFICULTY_UPDATE.txt for the 1.1.5 online host difficulty selector and CPU seat behavior.
