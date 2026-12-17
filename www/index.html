@@ -564,7 +564,6 @@ function playSFXSynth(type) {
 // Browser autoplay policy still requires the player to tap/join once to unlock audio.
 const REMI_SFX_ASSETS={
   mantap:'assets/sfx/mantap-jiwa.mp3',
-  tempek:'assets/sfx/tempek.mp3',
   losingHorn:'assets/sfx/losing-horn.mp3',
   losingVoice1:'assets/sfx/losing-voice-01.mp3',
   losingVoice2:'assets/sfx/losing-voice-02.mp3',
@@ -611,7 +610,6 @@ function playPentungOutcome(isWinner){
  }
 }
 function playSFX(type){
- if(type==='tempek'){playLosingVoice();return;}
  if(type==='mantap'||type==='losingHorn'){
    if(playSFXAsset(type))return;
    if(type==='mantap')type='win';
@@ -1428,7 +1426,11 @@ LAY[2]={img:'assets/tables/table-2-player.jpg',bgImg:'assets/tables/table-2-play
 LAY[3]={img:'assets/tables/table-3-player.jpg',bgImg:'assets/tables/table-3-player-wide-bg.jpg',r:16/9,er:3.0,c:[50.2,46],s:[
  {ch:[50,87],tg:[50,63],r:1,ml:[50,73]},{ch:[17,45],tg:[25,43],b:1,ml:[25,56]},{ch:[83,45],tg:[75,43],b:1,ml:[75,56]}]};
 LAY[5]={img:'assets/tables/table-5-player.jpg',bgImg:'assets/tables/table-5-player-wide-bg.jpg',r:16/9,er:3.0,c:[50.2,46],s:[
- {ch:[50,87],tg:[50,63],r:1,ml:[50,75]},{ch:[18,27],tg:[22,27],b:1,ml:[22,40]},{ch:[82,27],tg:[78,27],b:1,ml:[78,40]},{ch:[18,68],tg:[22,68],b:1,ml:[22,81]},{ch:[82,68],tg:[78,68],b:1,ml:[78,81]}]};
+ {ch:[50,87],tg:[50,63],r:1,ml:[50,75]},
+ {ch:[18,68],tg:[22,68],b:1,ml:[22,81]},
+ {ch:[18,27],tg:[22,27],b:1,ml:[22,40]},
+ {ch:[82,27],tg:[78,27],b:1,ml:[78,40]},
+ {ch:[82,68],tg:[78,68],b:1,ml:[78,81]}]};
 let curN=4;
 tbl.insertAdjacentHTML('afterbegin','<img id="tableimg" alt="" style="display:none"><div id="spot"></div>');document.querySelector('.app').insertAdjacentHTML('beforeend','<div id="spotdim"></div>');tbl.insertAdjacentHTML('beforeend','<div id="seatLayer"></div>');
 const img=$('tableimg'),spot=$('spot'),dim=$('spotdim'),layer=$('seatLayer');
