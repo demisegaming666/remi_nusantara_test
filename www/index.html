@@ -1535,7 +1535,17 @@ addEventListener('pagehide',hide);addEventListener('blur',()=>{if(document.hidde
 /* ===== v12: over-the-air update from GitHub ===== */
 (function(){
 const $=id=>document.getElementById(id),KEY='ota_cfg',fmt=b=>new Date(b).toISOString().slice(0,16).replace('T',' ');
-const cfg=()=>Object.assign({repo:'demisegaming666/remi_nusantara',path:'www/index.html',ref:'main',token:'',auto:true},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const DEFAULTS={repo:'demisegaming666/remi_nusantara_test',path:'www/index.html',ref:'main',token:'',auto:true};
+const cfg=()=>{
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ // Migrate the previous incorrect repository setting without discarding token/auto preferences.
+ if(!saved.repo||saved.repo==='demisegaming666/remi_nusantara'){
+  saved.repo=DEFAULTS.repo;
+  try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+ }
+ return Object.assign({},DEFAULTS,saved);
+};
 const save=c=>localStorage.setItem(KEY,JSON.stringify(c));
 const db=()=>new Promise((ok,er)=>{const q=indexedDB.open('liecar_ota',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)});
 const idb=async(m,k,v)=>{const d=await db();return new Promise((ok,er)=>{const s=d.transaction('kv',m==='get'?'readonly':'readwrite').objectStore('kv'),r=m==='get'?s.get(k):m==='put'?s.put(v,k):s.delete(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})};
