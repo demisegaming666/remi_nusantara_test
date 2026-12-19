@@ -22,9 +22,15 @@ const forwarded=sockets[0].out.at(-1);
 assert.equal(JSON.parse(forwarded.payload).id,'player-id','server must overwrite spoofed client identity');
 await room.webSocketMessage(sockets[0],JSON.stringify({type:'pub',topic:'/liecar14/1ABCDE/__state',payload:{t:'state',state:{G:{players:[{name:'Host'}]},started:true,n:4},started:true,lobby:data.room.lobby}}));
 assert.equal(data.room.state.G.players[0].name,'Host','host state must persist');
-await room.webSocketClose(sockets[0],1000,'host left');
-assert.equal(data.room.hostId,'player-id','connected player should become host');
-assert.equal(sockets[1].deserializeAttachment().role,'host','promoted socket role must change');
-assert.equal(sockets[1].out.at(-1).t,'promote','promoted player must receive full state');
+const oldHost=sockets[0];
+await room.webSocketClose(oldHost,1000,'host left');
+assert.equal(data.room.hostId,'host-id','host gets a reconnect grace period before migration');
+assert.ok(data.room.hostDisconnectedAt,'host disconnect time must be recorded');
+sockets.splice(0,1); // the old host socket is gone
+data.room.hostDisconnectedAt=Date.now()-46000; // grace period (45 s) has passed
+await room.alarm();
+assert.equal(data.room.hostId,'player-id','connected player should become host after the grace period');
+assert.equal(sockets[0].deserializeAttachment().role,'host','promoted socket role must change');
+assert.equal(sockets[0].out.at(-1).t,'promote','promoted player must receive full state');
 assert.equal(data.room.formerHosts['host-id'].seat,2,'previous host seat should become a reclaimable CPU seat');
 console.log('PASS: sender identity enforcement, durable state storage, host-loss promotion, former-host seat recovery');
