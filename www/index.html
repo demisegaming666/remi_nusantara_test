@@ -1535,16 +1535,12 @@ addEventListener('pagehide',hide);addEventListener('blur',()=>{if(document.hidde
 /* ===== v12: over-the-air update from GitHub ===== */
 (function(){
 const $=id=>document.getElementById(id),KEY='ota_cfg',fmt=b=>new Date(b).toISOString().slice(0,16).replace('T',' ');
-const DEFAULTS={repo:'demisegaming666/remi_nusantara_test',path:'www/index.html',ref:'main',token:'',auto:true};
+const DEFAULT_REPO='demisegaming666/remi_nusantara_test';
 const cfg=()=>{
  let saved={};
  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
- // Migrate the previous incorrect repository setting without discarding token/auto preferences.
- if(!saved.repo||saved.repo==='demisegaming666/remi_nusantara'){
-  saved.repo=DEFAULTS.repo;
-  try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
- }
- return Object.assign({},DEFAULTS,saved);
+ if(!saved.repo||saved.repo==='demisegaming666/remi_nusantara')saved.repo=DEFAULT_REPO;
+ return Object.assign({repo:DEFAULT_REPO,path:'www/index.html',ref:'main',token:'',auto:true},saved);
 };
 const save=c=>localStorage.setItem(KEY,JSON.stringify(c));
 const db=()=>new Promise((ok,er)=>{const q=indexedDB.open('liecar_ota',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)});
@@ -1552,43 +1548,22 @@ const idb=async(m,k,v)=>{const d=await db();return new Promise((ok,er)=>{const s
 const status=t=>{const e=$('otaStatus');if(e)e.textContent=t};
 async function ready(){try{const r=await idb('get','upd');return r&&r.html&&r.build>BUILD_ID?r:null}catch(e){return null}}
 async function refresh(){const r=await ready(),b=$('otaBtn'),a=$('otaApply');if(b)b.style.display=r?'':'none';if(a)a.style.display=r?'':'none';if(r)status('Update ready: build '+fmt(r.build)+'. Tap Apply update.');return r}
-window.applyUpdate=async function(){
- const r=await ready();if(!r){status('No update to apply');return}
- try{
-  // Preserve the original app directory when loading the downloaded HTML from a blob URL.
-  // Relative table art, card backs, audio and other assets must resolve against the app URL,
-  // not against blob: (which has no /assets directory).
-  let assetBase='';
-  const existingBase=document.querySelector('base');
-  if(existingBase&&existingBase.href)assetBase=existingBase.href;
-  if(!assetBase){try{assetBase=localStorage.getItem('ota_asset_base')||''}catch(e){}}
-  if(!assetBase&&document.referrer){try{assetBase=new URL('.',document.referrer).href}catch(e){}}
-  if(!assetBase&&location.protocol!=='blob:'){try{assetBase=new URL('.',location.href).href}catch(e){}}
-  if(assetBase){try{localStorage.setItem('ota_asset_base',assetBase)}catch(e){}}
-  let html=r.html;
-  if(assetBase&&!/<base\b/i.test(html)){
-   const safeBase=assetBase.replace(/&/g,'&amp;').replace(/\"/g,'&quot;');
-   html=html.replace(/<head(\s[^>]*)?>/i,match=>match+'<base href="'+safeBase+'">');
-  }
-  localStorage.setItem('ota_try',String(r.build));
-  location.replace(URL.createObjectURL(new Blob([html],{type:'text/html'})));
- }catch(e){status('Could not apply update: '+(e&&e.message||'unknown error'))}
-};
+window.applyUpdate=async function(){const r=await ready();if(!r){status('No update to apply');return}try{localStorage.setItem('ota_try',String(r.build));location.replace(URL.createObjectURL(new Blob([r.html],{type:'text/html'})))}catch(e){status('Could not apply the update')}};
 window.otaCheck=async function(manual){const c=cfg();if(!manual&&!c.auto)return;if(!navigator.onLine){if(manual)status('No internet connection');return}
- try{if(manual)status('Checking for updates...');const h={Accept:'application/vnd.github.raw'};if(c.token)h.Authorization='Bearer '+c.token;
-  const url=`https://api.github.com/repos/${c.repo}/contents/${c.path}?ref=${encodeURIComponent(c.ref)}&_=${Date.now()}`;
-  const r=await fetch(url,{headers:h,cache:'no-store'});
+ try{if(manual)status('Checking for updates...');const cur=await idb('get','upd').catch(()=>null);const h={Accept:'application/vnd.github.raw+json'};if(c.token)h.Authorization='Bearer '+c.token;if(cur&&cur.etag)h['If-None-Match']=cur.etag;
+  const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${c.path}?ref=${c.ref}`,{headers:h,cache:'no-store'});
+  if(r.status===304){const x=await refresh();if(!x&&manual)status('You have the latest version (build '+fmt(BUILD_ID)+')');return}
   if(!r.ok){if(manual)status(r.status===404?'Repository or file not found. A private repository needs a token.':'Update check failed ('+r.status+')');return}
   const html=await r.text(),m=/window\.BUILD_ID\s*=\s*(\d+)/.exec(html);
   if(!m||!/<\/html>\s*$/i.test(html)){if(manual)status('The file on GitHub is not a valid game build');return}
   const build=+m[1],etag=r.headers.get('ETag');
-  if(build>BUILD_ID){await idb('put','upd',{html,build,etag,ts:Date.now(),version:(/window\.APP_VERSION\s*=\s*['\"]([^'\"]+)/.exec(html)||[])[1]||'unknown'});await refresh();if(typeof toast==='function')toast('Update downloaded. Apply it to install version '+((/window\.APP_VERSION\s*=\s*['\"]([^'\"]+)/.exec(html)||[])[1]||'new')+'.')}
-  else{await idb('del','upd');if(manual)status(build===BUILD_ID?'You have the latest version ('+APP_VERSION+')':'This release is older than the installed build; publish rollback content with a new, higher build ID.')}
- }catch(e){if(manual)status('GitHub request failed: '+(e&&e.message?e.message:String(e)))}};
+  if(build>BUILD_ID){await idb('put','upd',{html,build,etag,ts:Date.now()});await refresh();if(typeof toast==='function')toast('Update downloaded. Open Options or the main menu to apply it.')}
+  else{await idb('put','upd',{html:'',build:0,etag});if(manual)status('You have the latest version (build '+fmt(BUILD_ID)+')')}
+ }catch(e){if(manual)status('Could not reach GitHub')}};
 window.otaToggle=()=>{const c=cfg();c.auto=!c.auto;save(c);$('otaAuto').textContent=c.auto?'On':'Off';$('otaAuto').classList.toggle('on',c.auto)};
 const c0=cfg();$('otaRepo').value=c0.repo;$('otaToken').value=c0.token;$('otaAuto').textContent=c0.auto?'On':'Off';$('otaAuto').classList.toggle('on',c0.auto);
 $('otaRepo').onchange=()=>{const c=cfg();c.repo=$('otaRepo').value.trim()||c.repo;save(c);idb('del','upd').catch(()=>{})};$('otaToken').onchange=()=>{const c=cfg();c.token=$('otaToken').value.trim();save(c)};
-const mb=$('mmbuild');if(mb)mb.textContent='VERSION '+APP_VERSION+' · BUILD '+BUILD_ID;status('Version '+APP_VERSION+' · build '+BUILD_ID);refresh();
+const mb=$('mmbuild');if(mb)mb.textContent='BUILD '+fmt(BUILD_ID);status('Build '+fmt(BUILD_ID));refresh();
 setTimeout(()=>window.otaCheck(false),3500);let lastV=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastV>9e5){lastV=Date.now();window.otaCheck(false)}});
 setTimeout(()=>{try{localStorage.setItem('ota_ok',String(BUILD_ID))}catch(e){}},6000);
 })();
