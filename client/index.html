@@ -3,11 +3,17 @@
 <head>
 <script>
 window.APP_VERSION='1.1.21';
-window.BUILD_ID=1797811206002;
+window.BUILD_ID=1797811206003;
 (function(){if(location.protocol==='blob:')return;try{var q=indexedDB.open('liecar_ota',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){var db=q.result,g=db.transaction('kv').objectStore('kv').get('upd');g.onsuccess=function(){var r=g.result;if(!r||!r.html||!(r.build>window.BUILD_ID))return;
 var tried=localStorage.getItem('ota_try'),ok=localStorage.getItem('ota_ok');
 if(String(tried)===String(r.build)&&String(ok)!==String(r.build)){db.transaction('kv','readwrite').objectStore('kv').delete('upd');localStorage.removeItem('ota_try');return}
-localStorage.setItem('ota_try',String(r.build));location.replace(URL.createObjectURL(new Blob([r.html],{type:'text/html'})))}}}catch(e){}})();
+// Keep relative game assets working after the automatic OTA blob navigation.
+var assetBase='';try{assetBase=localStorage.getItem('ota_asset_base')||''}catch(e){}
+if(!assetBase){try{assetBase=new URL('.',location.href).href}catch(e){}}
+if(assetBase){try{localStorage.setItem('ota_asset_base',assetBase)}catch(e){}}
+var html=r.html;
+if(assetBase&&!/<base\b/i.test(html)){var safeBase=assetBase.replace(/&/g,'&amp;').replace(/\"/g,'&quot;');html=html.replace(/<head(\s[^>]*)?>/i,match=>match+'<base href=\"'+safeBase+'\">')}
+localStorage.setItem('ota_try',String(r.build));location.replace(URL.createObjectURL(new Blob([html],{type:'text/html'})))}}}catch(e){}})();
 </script>
 
 <meta charset="UTF-8">
