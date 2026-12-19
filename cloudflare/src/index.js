@@ -5,7 +5,8 @@
  * Worker invocation alive while players are connected but inactive.
  */
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const SEATS = { 4: [2, 1, 3], 6: [3, 1, 5, 2, 4] };
+// Must match SEATORD in client/index.html.
+const SEATS = { 2: [1], 3: [1, 2], 4: [2, 1, 3], 5: [1, 2, 3, 4], 6: [3, 1, 5, 2, 4] };
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 });
@@ -53,7 +54,7 @@ export class RemiRoom {
     const clientId = (url.searchParams.get('id') || '').slice(0, 80);
     const name = (url.searchParams.get('name') || 'Player').normalize('NFKC').replace(/[<>\"'&]/g, '').replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/\s+/g, ' ').slice(0, 24) || 'Player';
     const token = url.searchParams.get('token') || '';
-    const n = Math.max(4, Math.min(6, Number(url.searchParams.get('n') || 4)));
+    const n = Math.max(2, Math.min(6, Number(url.searchParams.get('n') || 4)));
     if (!['host', 'client'].includes(role) || !clientId || token.length < 16) {
       return json({ error: 'Invalid room identity' }, 400);
     }
