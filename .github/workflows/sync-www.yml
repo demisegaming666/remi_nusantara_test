@@ -1,0 +1,20 @@
+name: Sync client to www
+# Edit files only in client/. This keeps www/ (used by the APK and the in-game updater) identical.
+on:
+  push:
+    branches: [main]
+    paths: ['client/**']
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp -a client/. www/
+      - name: Commit www if it changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A www
+          git diff --cached --quiet || (git commit -m "Sync client to www" && git push)

@@ -22,6 +22,7 @@ jobs:
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
           grep -q sensorLandscape "$MANIFEST" || sed -i 's/android:name="\.MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
+          grep -q android.permission.VIBRATE "$MANIFEST" || sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' "$MANIFEST"
           F=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
           PKG=$(grep -m1 '^package ' "$F" | sed 's/package //; s/;//')
           cat > "$F" <<EOF
@@ -60,6 +61,8 @@ jobs:
             convert -size $3x$3 xc:none \( $SRC -resize $(($3*68/100))x$(($3*68/100)) \) -gravity center -compose over -composite $RES/mipmap-$1/ic_launcher_foreground.png
           done
           echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#1C4532</color></resources>' > $RES/values/ic_launcher_background.xml
+      - name: Sync client to www
+        run: cp -a client/. www/
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Rename APK
