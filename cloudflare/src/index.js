@@ -28,12 +28,129 @@ function randomCode() {
   return out;
 }
 
+
+/* ===== Player accounts + progress in Cloudflare D1 (binding name: DB) =====
+ * Identity is server-issued: /api/register returns an id and a secret. Only a hash of the
+ * secret is stored. The client sends "Authorization: Bearer <id>.<secret>" for /api/me.
+ * Tables are created automatically on first use. */
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-max-age': '86400' };
+const api = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS, ...extra }
+});
+const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const sha256 = async s => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const randHex = n => toHex(crypto.getRandomValues(new Uint8Array(n)));
+const cleanText = (v, max) => String(v || '').normalize('NFKC').replace(/[<>\"'&]/g, '').replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/\s+/g, ' ').slice(0, max);
+const cleanUser = v => String(v || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20);
+const sameStr = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const NUM_FIELDS = ['wins', 'rounds', 'melds', 'pentung', 'streak', 'bestStreak', 'onlineRounds', 'onlineWins', 'stars', 'dailyDone'];
+const MAX_JUMP = 500; // most a counter may grow in one update (basic anti-cheat)
+function cleanMeta(m) {
+  m = m && typeof m === 'object' ? m : {};
+  const o = {};
+  for (const k of NUM_FIELDS) { const v = Number(m[k]); o[k] = Number.isFinite(v) ? Math.max(0, Math.min(1e6, Math.floor(v))) : 0; }
+  o.modes = {}; for (const n of [2, 3, 4, 5, 6]) if (m.modes && m.modes[n]) o.modes[n] = 1;
+  o.ach = {};
+  if (m.ach && typeof m.ach === 'object') {
+    let c = 0;
+    for (const [k, v] of Object.entries(m.ach)) { if (c++ >= 40) break; if (/^[a-z0-9_]{1,24}$/.test(k)) o.ach[k] = Math.floor(Number(v)) || 0; }
+  }
+  for (const k of Object.keys(m)) if (/^seen_[a-z]{1,12}$/.test(k) && m[k]) o[k] = 1;
+  o.theme = /^[a-z]{1,12}$/.test(m.theme || '') ? m.theme : 'hutan';
+  o.tutorial = !!m.tutorial;
+  if (m.daily && typeof m.daily === 'object' && typeof m.daily.k === 'string' && Array.isArray(m.daily.list)) {
+    o.daily = { k: m.daily.k.slice(0, 12), bonus: !!m.daily.bonus,
+      list: m.daily.list.slice(0, 3).map(c => ({ id: String((c && c.id) || '').slice(0, 12), p: Math.max(0, Math.min(100, Math.floor(Number(c && c.p) || 0))), done: !!(c && c.done) })) };
+  }
+  return o;
+}
+let schemaReady = null;
+function ensureSchema(db) {
+  if (!schemaReady) {
+    schemaReady = db.batch([
+      db.prepare(`CREATE TABLE IF NOT EXISTS remi_players (
+        id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, local_id TEXT,
+        name TEXT NOT NULL DEFAULT 'Player', username TEXT,
+        wins INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
+        best_streak INTEGER NOT NULL DEFAULT 0, stars INTEGER NOT NULL DEFAULT 0,
+        meta TEXT NOT NULL DEFAULT '{}', reg_ip_hash TEXT,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`),
+      db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_wins ON remi_players(wins DESC, best_streak DESC)'),
+      db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_ip ON remi_players(reg_ip_hash, created_at)')
+    ]).catch(e => { schemaReady = null; throw e; });
+  }
+  return schemaReady;
+}
+async function readBody(request, limit = 20000) {
+  const text = await request.text();
+  if (text.length > limit) throw Object.assign(new Error('Body too large'), { status: 413 });
+  try { return JSON.parse(text || '{}'); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
+}
+async function authPlayer(request, db) {
+  const m = (request.headers.get('authorization') || '').match(/^Bearer (u_[0-9a-f]{16})\.([0-9a-f]{48})$/);
+  if (!m) return null;
+  const row = await db.prepare('SELECT * FROM remi_players WHERE id = ?').bind(m[1]).first();
+  if (!row) return null;
+  return sameStr(row.secret_hash, await sha256(m[2])) ? row : null;
+}
+async function handleApi(request, env, url) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (!env.DB) return api({ error: 'Database is not configured on this Worker' }, 503);
+  try {
+    await ensureSchema(env.DB);
+    const db = env.DB, path = url.pathname;
+    if (path === '/api/leaderboard' && request.method === 'GET') {
+      const r = await db.prepare('SELECT name, username, wins, best_streak, stars FROM remi_players WHERE wins > 0 ORDER BY wins DESC, best_streak DESC, updated_at ASC LIMIT 20').all();
+      return api({ players: (r.results || []).map(x => ({ name: x.name, username: x.username, wins: x.wins, bestStreak: x.best_streak, stars: x.stars })) }, 200, { 'cache-control': 'public, max-age=30' });
+    }
+    if (path === '/api/register' && request.method === 'POST') {
+      const body = await readBody(request, 2000);
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const ipHash = await sha256('remi-ip:' + ip);
+      const recent = await db.prepare('SELECT COUNT(*) AS c FROM remi_players WHERE reg_ip_hash = ? AND created_at > ?').bind(ipHash, Date.now() - 3600000).first();
+      if ((recent && recent.c) >= 8) return api({ error: 'Too many new accounts from this network. Try again later.' }, 429);
+      const id = 'u_' + randHex(8), secret = randHex(24), now = Date.now();
+      await db.prepare('INSERT INTO remi_players (id, secret_hash, local_id, name, username, reg_ip_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, await sha256(secret), cleanText(body.localId, 80) || null, cleanText(body.name, 24) || 'Player', cleanUser(body.username) || null, ipHash, now, now).run();
+      return api({ id, secret }, 201);
+    }
+    if (path === '/api/me') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      if (request.method === 'GET') {
+        let meta = {}; try { meta = JSON.parse(row.meta || '{}'); } catch {}
+        return api({ id: row.id, name: row.name, username: row.username, meta });
+      }
+      if (request.method === 'PUT') {
+        const body = await readBody(request);
+        const meta = cleanMeta(body.meta);
+        const old = { wins: row.wins, rounds: row.rounds, stars: row.stars };
+        meta.wins = Math.min(meta.wins, old.wins + MAX_JUMP);
+        meta.rounds = Math.min(meta.rounds, old.rounds + MAX_JUMP);
+        meta.stars = Math.min(meta.stars, old.stars + MAX_JUMP);
+        meta.bestStreak = Math.min(meta.bestStreak, Math.max(meta.wins, 0));
+        await db.prepare('UPDATE remi_players SET name = ?, username = ?, wins = ?, rounds = ?, best_streak = ?, stars = ?, meta = ?, updated_at = ? WHERE id = ?')
+          .bind(cleanText(body.name, 24) || row.name, cleanUser(body.username) || row.username, meta.wins, meta.rounds, meta.bestStreak, meta.stars, JSON.stringify(meta), Date.now(), row.id).run();
+        return api({ ok: true, meta });
+      }
+      if (request.method === 'DELETE') {
+        await db.prepare('DELETE FROM remi_players WHERE id = ?').bind(row.id).run();
+        return api({ ok: true });
+      }
+    }
+    return api({ error: 'Not found' }, 404);
+  } catch (e) {
+    return api({ error: e.status ? e.message : 'Server error' }, e.status || 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) return handleApi(request, env, url);
     if (url.pathname === '/health') return json({ ok: true, service: 'remi-room-relay', version: 1 });
     const match = url.pathname.match(/^\/room\/([1-6][A-HJ-NP-Z2-9]{5})$/i);
-    if (!match) return json({ error: 'Use /room/{roomCode} or /health' }, 404);
+    if (!match) return json({ error: 'Use /room/{roomCode}, /api/* or /health' }, 404);
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return json({ error: 'WebSocket upgrade required' }, 426);
     }
