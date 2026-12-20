@@ -62,7 +62,9 @@ jobs:
           done
           echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#1C4532</color></resources>' > $RES/values/ic_launcher_background.xml
       - name: Sync client to www
-        run: cp -a client/. www/
+        run: |
+          cp -a client/. www/
+          node tools/make-manifest.mjs www
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Rename APK

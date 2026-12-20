@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp -a client/. www/
+      - name: Write the OTA manifest
+        run: node tools/make-manifest.mjs www
       - name: Commit www if it changed
         run: |
           git config user.name "github-actions"
