@@ -1,0 +1,84 @@
+{
+ "app": "remi-nusantara",
+ "version": "1.1.27",
+ "build": 1797811206009,
+ "rev": "6ac03d643e49ea94ae1637fd",
+ "files": {
+  "assets/audio/high-stakes-lounge.mp3": {
+   "h": "ddb3378580f1551ce48833fc399eae5079372415e707efa527c28678a3f661b3",
+   "s": 3960100
+  },
+  "assets/promo/game-intro-poster.jpg": {
+   "h": "6f08c0856016749c708c25e85a2c8fc306326360c9edb0a7ae400800ca48eddf",
+   "s": 123960
+  },
+  "assets/promo/game-intro-promo.mp4": {
+   "h": "fdce019864507c66f2ca4e0f7e86d5fab0f71b33c81b96339fa5561ab9258741",
+   "s": 4265098
+  },
+  "assets/sfx/losing-horn.mp3": {
+   "h": "e3ec73807b8b3b410aaddc8e5093f4c6b336ba67a67f0d698b1e7e0f85308e84",
+   "s": 98575
+  },
+  "assets/sfx/losing-voice-01.mp3": {
+   "h": "1d3c2b09ab02b03004da3a01918b4160cfe990b6b72f4872a67f7ecbd10bcfb2",
+   "s": 17597
+  },
+  "assets/sfx/losing-voice-02.mp3": {
+   "h": "d241eb33b05c90f901823f9555bda742c362a0ed7bc4ed665fe7c6aab5704877",
+   "s": 23448
+  },
+  "assets/sfx/losing-voice-03.mp3": {
+   "h": "dad5b9bf4e1f5bee99684efb531bbab1ec8dfa8becb7b2abe23f07a97c7b935b",
+   "s": 18015
+  },
+  "assets/sfx/losing-voice-04.mp3": {
+   "h": "6283925f4777a252f1476498f11b06f8c94f4d60d85f1e807f9e4a1aac21d8a5",
+   "s": 12999
+  },
+  "assets/sfx/losing-voice-05.mp3": {
+   "h": "05b3a16a9e79c306c253304e76bc079dc30831d89530d1f1245ac894a4f90b1b",
+   "s": 18015
+  },
+  "assets/sfx/mantap-jiwa.mp3": {
+   "h": "55b8a861f15f216f32fe071aaf45d7d118cbb47986bec15581fbb59f5ccd0234",
+   "s": 136822
+  },
+  "assets/tables/table-2-player-wide-bg.jpg": {
+   "h": "b7a56cb6b558d42a980146127dee4bc02d4e94aab98632fab6620077e2ccd5bc",
+   "s": 691480
+  },
+  "assets/tables/table-2-player.jpg": {
+   "h": "e7bac11e166ed2a16315b82fd28fb5cd27f53b354262eb23e589aeb4492f9cb3",
+   "s": 409854
+  },
+  "assets/tables/table-3-player-wide-bg.jpg": {
+   "h": "b9eeeaf89e7540cf305c5e383d5547ce817bcf2d005a2bba365a14f41504b84d",
+   "s": 702432
+  },
+  "assets/tables/table-3-player.jpg": {
+   "h": "d8c579c4b8c5d58a5ba27550323d96976479da507da5b779a97dae4ff5d627bf",
+   "s": 414388
+  },
+  "assets/tables/table-4-player-wide-bg.jpg": {
+   "h": "201ff5b66a8c9b5f0d4abc1e0bb693284986546248ea1a1f6231176b7d687c85",
+   "s": 294620
+  },
+  "assets/tables/table-5-player-wide-bg.jpg": {
+   "h": "0d560b33531340879f4cd517826661f31d4100c16ed320425e380d8e33c13ae1",
+   "s": 715402
+  },
+  "assets/tables/table-5-player.jpg": {
+   "h": "2f14211d4b5a63c3e504616b6e088f8461d6fccb3050410cb50f4319a9e824e6",
+   "s": 421344
+  },
+  "assets/tables/table-6-player-wide-bg.jpg": {
+   "h": "9d45114817b847e1f5118891549bb2e48a80e5f88b5efd1aa24cf15816737a8e",
+   "s": 399016
+  },
+  "index.html": {
+   "h": "934d1f460e1765208850b7e0eb67815df478073773d3e0ea1f6d708851f760c1",
+   "s": 2763136
+  }
+ }
+}
