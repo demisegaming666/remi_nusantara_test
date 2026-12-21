@@ -14,7 +14,7 @@ new_sqlite_classes = ["RemiRoom"]
 # ---- D1 database (player accounts, progress and leaderboard) ----
 # 1. Find your database name and ID: Cloudflare dashboard > Storage & databases > D1.
 # 2. Remove the three leading "# " below and paste them in.  The tables are created automatically.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "YOUR_D1_DATABASE_NAME"
-# database_id = "YOUR_D1_DATABASE_ID"
+[[d1_databases]]
+binding = "DB"
+database_name = "remi-nusantara-tes-db"
+database_id = "2f724d08-0083-4edd-b6f1-230c3494e2cf"
