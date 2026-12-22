@@ -43,6 +43,13 @@ const randHex = n => toHex(crypto.getRandomValues(new Uint8Array(n)));
 const cleanText = (v, max) => String(v || '').normalize('NFKC').replace(/[<>\"'&]/g, '').replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/\s+/g, ' ').slice(0, max);
 const cleanUser = v => String(v || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20);
 const sameStr = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const PRESENCE = ['online', 'away', 'busy', 'ingame', 'offline'];
+const PRESENCE_TTL = 150000, MAX_FRIENDS = 50, MAX_PENDING = 20;
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => CODE_CHARS[x % 32]).join('');
+const normCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const validCode = c => /^[A-HJ-NP-Z2-9]{8}$/.test(c);
+const effStatus = (r, now) => (now - (r.seen_at || 0) > PRESENCE_TTL ? 'offline' : (PRESENCE.includes(r.presence) ? r.presence : 'offline'));
+const shapeFriend = (r, now) => ({ code: r.friend_code, name: r.name, username: r.username, avatar: r.avatar || '', status: effStatus(r, now), lastSeen: r.seen_at || 0 });
 const NUM_FIELDS = ['wins', 'rounds', 'melds', 'pentung', 'streak', 'bestStreak', 'onlineRounds', 'onlineWins', 'stars', 'dailyDone'];
 const MAX_JUMP = 500; // most a counter may grow in one update (basic anti-cheat)
 function cleanMeta(m) {
@@ -79,17 +86,29 @@ function cleanMeta(m) {
 let schemaReady = null;
 function ensureSchema(db) {
   if (!schemaReady) {
-    schemaReady = db.batch([
-      db.prepare(`CREATE TABLE IF NOT EXISTS remi_players (
-        id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, local_id TEXT,
-        name TEXT NOT NULL DEFAULT 'Player', username TEXT,
-        wins INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
-        best_streak INTEGER NOT NULL DEFAULT 0, stars INTEGER NOT NULL DEFAULT 0,
-        meta TEXT NOT NULL DEFAULT '{}', reg_ip_hash TEXT,
-        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`),
-      db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_wins ON remi_players(wins DESC, best_streak DESC)'),
-      db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_ip ON remi_players(reg_ip_hash, created_at)')
-    ]).catch(e => { schemaReady = null; throw e; });
+    schemaReady = (async () => {
+      await db.batch([
+        db.prepare(`CREATE TABLE IF NOT EXISTS remi_players (
+          id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, local_id TEXT,
+          name TEXT NOT NULL DEFAULT 'Player', username TEXT,
+          wins INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
+          best_streak INTEGER NOT NULL DEFAULT 0, stars INTEGER NOT NULL DEFAULT 0,
+          meta TEXT NOT NULL DEFAULT '{}', reg_ip_hash TEXT,
+          created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_wins ON remi_players(wins DESC, best_streak DESC)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_players_ip ON remi_players(reg_ip_hash, created_at)')
+      ]);
+      // columns added later: ignore the error when they already exist
+      for (const sql of ['ALTER TABLE remi_players ADD COLUMN friend_code TEXT', "ALTER TABLE remi_players ADD COLUMN avatar TEXT DEFAULT ''",
+        "ALTER TABLE remi_players ADD COLUMN presence TEXT DEFAULT 'offline'", 'ALTER TABLE remi_players ADD COLUMN seen_at INTEGER DEFAULT 0']) {
+        try { await db.prepare(sql).run(); } catch (e) {}
+      }
+      await db.batch([
+        db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_remi_players_code ON remi_players(friend_code)'),
+        db.prepare(`CREATE TABLE IF NOT EXISTS remi_friends (a TEXT NOT NULL, b TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL, PRIMARY KEY (a, b))`),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_friends_b ON remi_friends(b, status)')
+      ]);
+    })().catch(e => { schemaReady = null; throw e; });
   }
   return schemaReady;
 }
@@ -103,7 +122,17 @@ async function authPlayer(request, db) {
   if (!m) return null;
   const row = await db.prepare('SELECT * FROM remi_players WHERE id = ?').bind(m[1]).first();
   if (!row) return null;
-  return sameStr(row.secret_hash, await sha256(m[2])) ? row : null;
+  if (!sameStr(row.secret_hash, await sha256(m[2]))) return null;
+  if (!row.friend_code) row.friend_code = await ensureCode(db, row.id);
+  return row;
+}
+async function ensureCode(db, id) {
+  for (let i = 0; i < 8; i++) {
+    try { await db.prepare('UPDATE remi_players SET friend_code = ? WHERE id = ? AND friend_code IS NULL').bind(newCode(), id).run(); } catch (e) { continue; }
+    const r = await db.prepare('SELECT friend_code FROM remi_players WHERE id = ?').bind(id).first();
+    if (r && r.friend_code) return r.friend_code;
+  }
+  return null;
 }
 async function handleApi(request, env, url) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -124,14 +153,15 @@ async function handleApi(request, env, url) {
       const id = 'u_' + randHex(8), secret = randHex(24), now = Date.now();
       await db.prepare('INSERT INTO remi_players (id, secret_hash, local_id, name, username, reg_ip_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(id, await sha256(secret), cleanText(body.localId, 80) || null, cleanText(body.name, 24) || 'Player', cleanUser(body.username) || null, ipHash, now, now).run();
-      return api({ id, secret }, 201);
+      const friendCode = await ensureCode(env.DB, id);
+      return api({ id, secret, friendCode }, 201);
     }
     if (path === '/api/me') {
       const row = await authPlayer(request, db);
       if (!row) return api({ error: 'Not signed in' }, 401);
       if (request.method === 'GET') {
         let meta = {}; try { meta = JSON.parse(row.meta || '{}'); } catch {}
-        return api({ id: row.id, name: row.name, username: row.username, meta });
+        return api({ id: row.id, name: row.name, username: row.username, friendCode: row.friend_code, meta });
       }
       if (request.method === 'PUT') {
         const body = await readBody(request);
@@ -141,14 +171,81 @@ async function handleApi(request, env, url) {
         meta.rounds = Math.min(meta.rounds, old.rounds + MAX_JUMP);
         meta.stars = Math.min(meta.stars, old.stars + MAX_JUMP);
         meta.bestStreak = Math.min(meta.bestStreak, Math.max(meta.wins, 0));
-        await db.prepare('UPDATE remi_players SET name = ?, username = ?, wins = ?, rounds = ?, best_streak = ?, stars = ?, meta = ?, updated_at = ? WHERE id = ?')
-          .bind(cleanText(body.name, 24) || row.name, cleanUser(body.username) || row.username, meta.wins, meta.rounds, meta.bestStreak, meta.stars, JSON.stringify(meta), Date.now(), row.id).run();
+        await db.prepare('UPDATE remi_players SET name = ?, username = ?, wins = ?, rounds = ?, best_streak = ?, stars = ?, meta = ?, avatar = ?, updated_at = ? WHERE id = ?')
+          .bind(cleanText(body.name, 24) || row.name, cleanUser(body.username) || row.username, meta.wins, meta.rounds, meta.bestStreak, meta.stars, JSON.stringify(meta), meta.avatar || '', Date.now(), row.id).run();
         return api({ ok: true, meta });
       }
       if (request.method === 'DELETE') {
+        await db.prepare('DELETE FROM remi_friends WHERE a = ? OR b = ?').bind(row.id, row.id).run();
         await db.prepare('DELETE FROM remi_players WHERE id = ?').bind(row.id).run();
         return api({ ok: true });
       }
+    }
+    if (path === '/api/presence' && request.method === 'PUT') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500);
+      if (!PRESENCE.includes(body.status)) return api({ error: 'Unknown status' }, 400);
+      await db.prepare('UPDATE remi_players SET presence = ?, seen_at = ? WHERE id = ?').bind(body.status, Date.now(), row.id).run();
+      const pend = await db.prepare("SELECT COUNT(*) AS c FROM remi_friends WHERE b = ? AND status = 'pending'").bind(row.id).first();
+      return api({ ok: true, pending: (pend && pend.c) || 0 });
+    }
+    if (path === '/api/friends' && request.method === 'GET') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const now = Date.now();
+      const f = await db.prepare(`SELECT p.friend_code, p.name, p.username, p.avatar, p.presence, p.seen_at FROM remi_friends f
+        JOIN remi_players p ON p.id = (CASE WHEN f.a = ? THEN f.b ELSE f.a END) WHERE f.status = 'accepted' AND (f.a = ? OR f.b = ?) ORDER BY p.name LIMIT 100`).bind(row.id, row.id, row.id).all();
+      const inc = await db.prepare("SELECT p.friend_code, p.name, p.username, p.avatar, p.presence, p.seen_at FROM remi_friends f JOIN remi_players p ON p.id = f.a WHERE f.b = ? AND f.status = 'pending' ORDER BY f.created_at DESC LIMIT 50").bind(row.id).all();
+      const out = await db.prepare("SELECT p.friend_code, p.name, p.username, p.avatar, p.presence, p.seen_at FROM remi_friends f JOIN remi_players p ON p.id = f.b WHERE f.a = ? AND f.status = 'pending' ORDER BY f.created_at DESC LIMIT 50").bind(row.id).all();
+      const plain = r => ({ code: r.friend_code, name: r.name, username: r.username, avatar: r.avatar || '' });
+      return api({ friendCode: row.friend_code, friends: (f.results || []).map(r => shapeFriend(r, now)), incoming: (inc.results || []).map(plain), outgoing: (out.results || []).map(plain) });
+    }
+    if (path === '/api/friends/request' && request.method === 'POST') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500), code = normCode(body.code);
+      if (!validCode(code)) return api({ error: 'That friend code is not valid' }, 400);
+      const target = await db.prepare('SELECT id, name FROM remi_players WHERE friend_code = ?').bind(code).first();
+      if (!target) return api({ error: 'No player has that friend code' }, 404);
+      if (target.id === row.id) return api({ error: 'That is your own code' }, 400);
+      const mine = await db.prepare('SELECT status FROM remi_friends WHERE a = ? AND b = ?').bind(row.id, target.id).first();
+      const theirs = await db.prepare('SELECT status FROM remi_friends WHERE a = ? AND b = ?').bind(target.id, row.id).first();
+      if ((mine && mine.status === 'accepted') || (theirs && theirs.status === 'accepted')) return api({ error: 'You are already friends' }, 409);
+      if (mine) return api({ error: 'Request already sent' }, 409);
+      const cnt = await db.prepare("SELECT COUNT(*) AS c FROM remi_friends WHERE (a = ? OR b = ?) AND status = 'accepted'").bind(row.id, row.id).first();
+      if (((cnt && cnt.c) || 0) >= MAX_FRIENDS) return api({ error: 'Your friend list is full' }, 400);
+      if (theirs) { // they already asked you: accept
+        await db.prepare("UPDATE remi_friends SET status = 'accepted' WHERE a = ? AND b = ?").bind(target.id, row.id).run();
+        return api({ ok: true, accepted: true, name: target.name });
+      }
+      const pend = await db.prepare("SELECT COUNT(*) AS c FROM remi_friends WHERE a = ? AND status = 'pending'").bind(row.id).first();
+      if (((pend && pend.c) || 0) >= MAX_PENDING) return api({ error: 'Too many pending requests' }, 429);
+      await db.prepare("INSERT INTO remi_friends (a, b, status, created_at) VALUES (?, ?, 'pending', ?)").bind(row.id, target.id, Date.now()).run();
+      return api({ ok: true, accepted: false, name: target.name });
+    }
+    if (path === '/api/friends/respond' && request.method === 'POST') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500), code = normCode(body.code);
+      const from = validCode(code) ? await db.prepare('SELECT id FROM remi_players WHERE friend_code = ?').bind(code).first() : null;
+      if (!from) return api({ error: 'Request not found' }, 404);
+      const req = await db.prepare("SELECT status FROM remi_friends WHERE a = ? AND b = ? AND status = 'pending'").bind(from.id, row.id).first();
+      if (!req) return api({ error: 'Request not found' }, 404);
+      if (body.accept) {
+        const cnt = await db.prepare("SELECT COUNT(*) AS c FROM remi_friends WHERE (a = ? OR b = ?) AND status = 'accepted'").bind(row.id, row.id).first();
+        if (((cnt && cnt.c) || 0) >= MAX_FRIENDS) return api({ error: 'Your friend list is full' }, 400);
+        await db.prepare("UPDATE remi_friends SET status = 'accepted' WHERE a = ? AND b = ?").bind(from.id, row.id).run();
+      } else await db.prepare('DELETE FROM remi_friends WHERE a = ? AND b = ?').bind(from.id, row.id).run();
+      return api({ ok: true });
+    }
+    if (path === '/api/friends/remove' && request.method === 'POST') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500), code = normCode(body.code);
+      const other = validCode(code) ? await db.prepare('SELECT id FROM remi_players WHERE friend_code = ?').bind(code).first() : null;
+      if (other) await db.prepare('DELETE FROM remi_friends WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)').bind(row.id, other.id, other.id, row.id).run();
+      return api({ ok: true });
     }
     return api({ error: 'Not found' }, 404);
   } catch (e) {
