@@ -58,6 +58,18 @@ function cleanMeta(m) {
   for (const k of Object.keys(m)) if (/^seen_[a-z]{1,12}$/.test(k) && m[k]) o[k] = 1;
   o.theme = /^[a-z]{1,12}$/.test(m.theme || '') ? m.theme : 'hutan';
   o.tutorial = !!m.tutorial;
+  // profile window data: play time, game counters, avatar, status preference, per-mode counts, recent history
+  for (const k of ['playSec', 'gamesPlayed', 'gamesWon']) { const v = Number(m[k]); o[k] = Number.isFinite(v) ? Math.max(0, Math.min(1e9, Math.floor(v))) : 0; }
+  { const v = Number(m.since); o.since = Number.isFinite(v) ? Math.max(0, Math.min(4e12, Math.floor(v))) : 0; }
+  o.avatar = String(m.avatar || '').replace(/[<>"'&\u0000-\u001f\u007f]/g, '').slice(0, 8);
+  o.statusPref = ['auto', 'online', 'away', 'busy', 'offline'].includes(m.statusPref) ? m.statusPref : 'auto';
+  o.mc = {}; for (const n of [2, 3, 4, 5, 6]) { const v = Number(m.mc && m.mc[n]); if (Number.isFinite(v) && v > 0) o.mc[n] = Math.min(1e6, Math.floor(v)); }
+  o.history = (Array.isArray(m.history) ? m.history : []).slice(0, 60).map(h => {
+    if (!h || typeof h !== 'object') return null;
+    const t = Math.floor(Number(h.t)), n = Math.floor(Number(h.n)), p = Math.floor(Number(h.p));
+    if (!Number.isFinite(t) || t <= 0 || t > 4e12 || ![2, 3, 4, 5, 6].includes(n)) return null;
+    return { t, k: h.k === 'G' ? 'G' : 'R', n, on: h.on ? 1 : 0, r: ['W', 'L', 'D'].includes(h.r) ? h.r : 'L', p: Number.isFinite(p) ? Math.max(-1e6, Math.min(1e6, p)) : 0 };
+  }).filter(Boolean);
   if (m.daily && typeof m.daily === 'object' && typeof m.daily.k === 'string' && Array.isArray(m.daily.list)) {
     o.daily = { k: m.daily.k.slice(0, 12), bonus: !!m.daily.bonus,
       list: m.daily.list.slice(0, 3).map(c => ({ id: String((c && c.id) || '').slice(0, 12), p: Math.max(0, Math.min(100, Math.floor(Number(c && c.p) || 0))), done: !!(c && c.done) })) };
