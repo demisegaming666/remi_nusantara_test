@@ -74,7 +74,8 @@ How it works:
 4. A new version that does not reach a healthy start (3 launches without the 4-second health ping) is rolled back automatically and remembered as bad. The previous OTA version, or the APK's own files, are used again.
 
 What updates over the air: everything in `www/` (game code, table images, audio, any new file).
-What still needs a new APK: native changes (Capacitor plugins, permissions, icons) and `sw.js` itself.
+The service worker logic (`sw-core.js`) also updates over the air. `sw.js` is only a tiny loader that falls back to the core inside the APK if an updated core is missing or broken.
+What can never update over the air (Android does not allow it for any app): native plugins, permissions and the launcher icon. See the next section.
 
 Rules:
 - Raise `window.BUILD_ID` in `client/index.html` when you change game code. Asset-only changes with the same build also update, because the manifest revision changes. A lower build is refused.
@@ -82,3 +83,34 @@ Rules:
 - Private repo: put a GitHub token in Options > Updates. Public repo: nothing needed.
 - Local manifest: `node tools/make-manifest.mjs www`.
 - Checksums protect against corrupted downloads. They do not prove who published the files: anyone who can push to the repo can ship an update, so keep the repo and any token private.
+
+## Native settings: plugins, permissions, icon
+
+Everything native is declared in `native/native.json` (permissions, Capacitor plugins, launcher icon source, orientation). The APK build reads it:
+- `tools/apply-native.mjs` writes the permissions into `AndroidManifest.xml`.
+- the plugins are installed with `npm install`, the icon is generated from the file named in `icon`.
+
+Currently declared: network, vibrate, **microphone** (needed for voice chat), audio settings, and the Haptics, Share and App plugins (native haptics, share sheet, Android back button, pause effects in the background).
+
+Because Android cannot change these over the air, the app does the next best thing:
+1. `tools/make-manifest.mjs` computes a fingerprint of `native/native.json`, `capacitor.config.json`, the icon and the signing key, and stores it in `ota-manifest.json` and in the APK (`apk.json`).
+2. A phone whose APK fingerprint differs from the published one shows a **"new app version"** button in the main menu. It opens `releases/latest/download/RemiNusantara.apk`.
+3. Every push to `main` builds the APK and publishes it as a GitHub Release (`apk-<run number>`), so that link always has the newest APK.
+
+Signing: `native/debug.keystore` is a fixed debug key so each new APK installs over the old one. It is public in the repo, so treat the APK as a hobby app. Move to a private keystore stored as a GitHub secret if you ever publish widely.
+Changing the signing key (as this version does) means the next install needs one uninstall first. Copy your recovery code from Misi & Prestasi before uninstalling.
+
+## Profile window (1.1.31)
+
+Tap your name in the game header, or the profile card in the main menu. It shows the avatar, username, status (Auto picks In game / Online / Away / Offline by itself, or choose Online, Away, Do not disturb, Offline), play time, win rate, streaks, favourite table and the last 60 rounds/games.
+Data lives in `remi_meta_v1` on the device and syncs to the online account (the Worker keeps `playSec`, `gamesPlayed`, `gamesWon`, `avatar`, `statusPref`, `mc` and `history`). Status is only shown to yourself for now; sharing it with other players would need a presence message in the room.
+Bots answer emotes: only the host picks and sends the reply (`§B:<bot>:<emote>:<reaction>` on the room chat channel), every client just displays it.
+
+## Friends and visible status (1.1.32)
+
+- Every online account gets an 8-character **friend code** (shown in the profile window and the Friends window). Codes are public, account ids and secrets never leave the server.
+- Add a friend by entering their code; they accept in their Friends window. Crossing requests become friends automatically. Limits: 50 friends, 20 pending requests.
+- The app sends a heartbeat (`PUT /api/presence`) every 45 s and when the status changes. Friends see In game / Online / Away / Do not disturb. No heartbeat for 150 s, or the status set to Offline (hidden), shows as Offline with a "last seen".
+- Only accepted friends can read someone's status (`GET /api/friends`). Pending requests and strangers get nothing.
+- Existing D1 databases are upgraded automatically on first use (new columns `friend_code`, `avatar`, `presence`, `seen_at` and the `remi_friends` table).
+- Tests: `node cloudflare/test-friends.mjs` (includes upgrading an old database).
