@@ -1,8 +1,8 @@
 {
  "app": "remi-nusantara",
- "version": "1.1.31",
- "build": 1797811206013,
- "rev": "092a3d495649c010eb466268",
+ "version": "1.1.32",
+ "build": 1797811206014,
+ "rev": "b8104d63ae26f070ec34faef",
  "files": {
   "assets/audio/high-stakes-lounge.mp3": {
    "h": "ddb3378580f1551ce48833fc399eae5079372415e707efa527c28678a3f661b3",
@@ -77,8 +77,8 @@
    "s": 399016
   },
   "index.html": {
-   "h": "ae2d411887e711719e4eaf4e1353f8302f220d5a9ff63419502cdfc5043453b0",
-   "s": 2781646
+   "h": "08c12d6ba246c85d7e0534002a88597e3311773f6c9c06deb4d975dfae5e6e44",
+   "s": 2788349
   }
  }
 }
