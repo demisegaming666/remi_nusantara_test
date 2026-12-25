@@ -50,6 +50,7 @@ const normCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const validCode = c => /^[A-HJ-NP-Z2-9]{8}$/.test(c);
 const effStatus = (r, now) => (now - (r.seen_at || 0) > PRESENCE_TTL ? 'offline' : (PRESENCE.includes(r.presence) ? r.presence : 'offline'));
 const shapeFriend = (r, now) => ({ code: r.friend_code, name: r.name, username: r.username, avatar: r.avatar || '', status: effStatus(r, now), lastSeen: r.seen_at || 0 });
+const INVITE_TTL = 600000, ROOM_RE = /^[1-6][A-HJ-NP-Z2-9]{5}$/;
 const NUM_FIELDS = ['wins', 'rounds', 'melds', 'pentung', 'streak', 'bestStreak', 'onlineRounds', 'onlineWins', 'stars', 'dailyDone'];
 const MAX_JUMP = 500; // most a counter may grow in one update (basic anti-cheat)
 function cleanMeta(m) {
@@ -71,11 +72,12 @@ function cleanMeta(m) {
   o.avatar = String(m.avatar || '').replace(/[<>"'&\u0000-\u001f\u007f]/g, '').slice(0, 8);
   o.statusPref = ['auto', 'online', 'away', 'busy', 'offline'].includes(m.statusPref) ? m.statusPref : 'auto';
   o.mc = {}; for (const n of [2, 3, 4, 5, 6]) { const v = Number(m.mc && m.mc[n]); if (Number.isFinite(v) && v > 0) o.mc[n] = Math.min(1e6, Math.floor(v)); }
-  o.history = (Array.isArray(m.history) ? m.history : []).slice(0, 60).map(h => {
-    if (!h || typeof h !== 'object') return null;
-    const t = Math.floor(Number(h.t)), n = Math.floor(Number(h.n)), p = Math.floor(Number(h.p));
+  // only finished games are kept (never one row per round), newest 40
+  o.history = (Array.isArray(m.history) ? m.history : []).filter(h => h && h.k === 'G').slice(0, 40).map(h => {
+    const t = Math.floor(Number(h.t)), n = Math.floor(Number(h.n)), p = Math.floor(Number(h.p)), rd = Math.floor(Number(h.rd)), du = Math.floor(Number(h.du));
     if (!Number.isFinite(t) || t <= 0 || t > 4e12 || ![2, 3, 4, 5, 6].includes(n)) return null;
-    return { t, k: h.k === 'G' ? 'G' : 'R', n, on: h.on ? 1 : 0, r: ['W', 'L', 'D'].includes(h.r) ? h.r : 'L', p: Number.isFinite(p) ? Math.max(-1e6, Math.min(1e6, p)) : 0 };
+    return { t, k: 'G', n, on: h.on ? 1 : 0, r: h.r === 'W' ? 'W' : 'L', p: Number.isFinite(p) ? Math.max(-1e6, Math.min(1e6, p)) : 0,
+      rd: Number.isFinite(rd) ? Math.max(0, Math.min(999, rd)) : 0, du: Number.isFinite(du) ? Math.max(0, Math.min(259200, du)) : 0 };
   }).filter(Boolean);
   if (m.daily && typeof m.daily === 'object' && typeof m.daily.k === 'string' && Array.isArray(m.daily.list)) {
     o.daily = { k: m.daily.k.slice(0, 12), bonus: !!m.daily.bonus,
@@ -106,7 +108,9 @@ function ensureSchema(db) {
       await db.batch([
         db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_remi_players_code ON remi_players(friend_code)'),
         db.prepare(`CREATE TABLE IF NOT EXISTS remi_friends (a TEXT NOT NULL, b TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL, PRIMARY KEY (a, b))`),
-        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_friends_b ON remi_friends(b, status)')
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_friends_b ON remi_friends(b, status)'),
+        db.prepare('CREATE TABLE IF NOT EXISTS remi_invites (from_id TEXT NOT NULL, to_id TEXT NOT NULL, room TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (from_id, to_id))'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_remi_invites_to ON remi_invites(to_id, created_at)')
       ]);
     })().catch(e => { schemaReady = null; throw e; });
   }
@@ -177,9 +181,44 @@ async function handleApi(request, env, url) {
       }
       if (request.method === 'DELETE') {
         await db.prepare('DELETE FROM remi_friends WHERE a = ? OR b = ?').bind(row.id, row.id).run();
+        await db.prepare('DELETE FROM remi_invites WHERE from_id = ? OR to_id = ?').bind(row.id, row.id).run();
         await db.prepare('DELETE FROM remi_players WHERE id = ?').bind(row.id).run();
         return api({ ok: true });
       }
+    }
+    if (path === '/api/invites' && request.method === 'POST') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500), code = normCode(body.code), room = String(body.room || '').toUpperCase();
+      if (!ROOM_RE.test(room)) return api({ error: 'Invalid room code' }, 400);
+      const target = validCode(code) ? await db.prepare('SELECT id, name, presence, seen_at FROM remi_players WHERE friend_code = ?').bind(code).first() : null;
+      if (!target) return api({ error: 'Friend not found' }, 404);
+      const fr = await db.prepare("SELECT 1 AS x FROM remi_friends WHERE status = 'accepted' AND ((a = ? AND b = ?) OR (a = ? AND b = ?))").bind(row.id, target.id, target.id, row.id).first();
+      if (!fr) return api({ error: 'You can only invite friends' }, 403);
+      const now = Date.now();
+      if (effStatus(target, now) === 'busy') return api({ error: target.name + ' has Do not disturb on' }, 409);
+      const recent = await db.prepare('SELECT COUNT(*) AS c FROM remi_invites WHERE from_id = ? AND created_at > ?').bind(row.id, now - 60000).first();
+      if (((recent && recent.c) || 0) >= 10) return api({ error: 'Too many invitations. Try again in a minute.' }, 429);
+      await db.prepare('INSERT OR REPLACE INTO remi_invites (from_id, to_id, room, created_at) VALUES (?, ?, ?, ?)').bind(row.id, target.id, room, now).run();
+      return api({ ok: true, name: target.name });
+    }
+    if (path === '/api/invites' && request.method === 'GET') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const now = Date.now();
+      await db.prepare('DELETE FROM remi_invites WHERE created_at < ?').bind(now - INVITE_TTL).run();
+      const r = await db.prepare('SELECT p.friend_code, p.name, p.username, p.avatar, i.room, i.created_at FROM remi_invites i JOIN remi_players p ON p.id = i.from_id WHERE i.to_id = ? ORDER BY i.created_at DESC LIMIT 10').bind(row.id).all();
+      return api({ invites: (r.results || []).map(x => ({ code: x.friend_code, name: x.name, username: x.username, avatar: x.avatar || '', room: x.room, ts: x.created_at })) });
+    }
+    if (path === '/api/invites/respond' && request.method === 'POST') {
+      const row = await authPlayer(request, db);
+      if (!row) return api({ error: 'Not signed in' }, 401);
+      const body = await readBody(request, 500), code = normCode(body.code);
+      const from = validCode(code) ? await db.prepare('SELECT id FROM remi_players WHERE friend_code = ?').bind(code).first() : null;
+      const inv = from ? await db.prepare('SELECT room, created_at FROM remi_invites WHERE from_id = ? AND to_id = ?').bind(from.id, row.id).first() : null;
+      if (!inv || Date.now() - inv.created_at > INVITE_TTL) return api({ error: 'This invitation has expired' }, 404);
+      await db.prepare('DELETE FROM remi_invites WHERE from_id = ? AND to_id = ?').bind(from.id, row.id).run();
+      return api({ ok: true, room: body.accept ? inv.room : undefined });
     }
     if (path === '/api/presence' && request.method === 'PUT') {
       const row = await authPlayer(request, db);
