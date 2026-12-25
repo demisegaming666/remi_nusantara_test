@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
 <script>
-window.APP_VERSION='1.1.33';
-window.BUILD_ID=1797811206015;
+window.APP_VERSION='1.1.34';
+window.BUILD_ID=1797811206016;
 (function(){if(location.protocol==='blob:')return;try{var q=indexedDB.open('liecar_ota',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){var db=q.result,g=db.transaction('kv').objectStore('kv').get('upd');g.onsuccess=function(){var r=g.result;if(!r||!r.html||!(r.build>window.BUILD_ID))return;
 var tried=localStorage.getItem('ota_try'),ok=localStorage.getItem('ota_ok');
 if(String(tried)===String(r.build)&&String(ok)!==String(r.build)){db.transaction('kv','readwrite').objectStore('kv').delete('upd');localStorage.removeItem('ota_try');return}
@@ -481,7 +481,7 @@ body:not(.ingame) #leaves{display:none!important}
 <div id="rotate"><div><div style="font-size:42px">⟳</div>Please rotate your phone<br>to landscape</div></div>
 <div class="modal" id="mpModal"><div class="dialog"><h2>Online Multiplayer</h2><div id="mpBody"></div><div id="mpBtns" style="display:flex;gap:8px;margin-top:10px"></div></div></div>
 <div id="mpchip"></div>
-<div class="modal" id="friendsWin"><div class="dialog" style="max-width:520px"><h2>👥 Friends</h2><div class="pwCode">Your friend code: <b id="frMyCode">-</b> <button class="lvchip" onclick="copyFriendCode()">Copy</button></div><div style="display:flex;gap:6px;margin:8px 0"><input id="frCode" placeholder="Enter a friend code (ABCD-2345)" maxlength="12" autocapitalize="characters" style="flex:1;min-width:0;padding:7px;border-radius:8px;border:1px solid #c99b4e66;background:#0007;color:#fff;font-size:12px"><button class="action" style="font-size:12px;padding:4px 12px" onclick="addFriend()">Add</button></div><div id="frBody"><small>Loading...</small></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeFriends()">Back</button></div></div> <div class="modal" id="playerWin"><div class="dialog" style="max-width:540px"><div class="pwHead"><div class="pwAv" id="pwAv" onclick="toggleAvPick()"></div><div><h2 id="pwName"></h2><div class="pwUser" id="pwUser"></div><div class="pwStatus"><span id="pwStatusNow"></span><select id="pwStatus" onchange="setStatusPref(this.value)"><option value="auto">Auto</option><option value="online">Online</option><option value="away">Away</option><option value="busy">Do not disturb</option><option value="offline">Offline (hidden)</option></select></div></div></div><div class="pwCode">Friend code: <b id="pwCode">-</b> <button class="lvchip" onclick="copyFriendCode()">Copy</button> <button class="lvchip" onclick="openFriends()">👥 Friends<span id="pwFrBadge"></span></button></div><div class="avpick" id="pwAvPick" style="display:none"></div><div class="pwGrid" id="pwStats"></div><h4 style="margin:10px 0 2px">History</h4><div id="pwHist"></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeModal()">Back</button></div></div> <div class="modal" id="missionModal"><div class="dialog"><h2>Misi &amp; Prestasi</h2><div id="missionBody"></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeModal()">Back</button></div></div> <div class="modal" id="howModal"><div class="dialog"><h2>How to Play Remi</h2><div class="how">
+<div class="modal" id="friendsWin"><div class="dialog" style="max-width:520px"><h2>👥 Friends</h2><div class="pwCode">Your friend code: <b id="frMyCode">-</b> <button class="lvchip" onclick="copyFriendCode()">Copy</button></div><div style="display:flex;gap:6px;margin:8px 0"><input id="frCode" placeholder="Enter a friend code (ABCD-2345)" maxlength="12" autocapitalize="characters" style="flex:1;min-width:0;padding:7px;border-radius:8px;border:1px solid #c99b4e66;background:#0007;color:#fff;font-size:12px"><button class="action" style="font-size:12px;padding:4px 12px" onclick="addFriend()">Add</button></div><div id="frBody"><small>Loading...</small></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeFriends()">Back</button></div></div> <div class="modal" id="playerWin"><div class="dialog" style="max-width:540px"><div class="pwHead"><div class="pwAv" id="pwAv" onclick="toggleAvPick()"></div><div><h2 id="pwName"></h2><div class="pwUser" id="pwUser"></div><div class="pwStatus"><span id="pwStatusNow"></span><select id="pwStatus" onchange="setStatusPref(this.value)"><option value="auto">Auto</option><option value="online">Online</option><option value="away">Away</option><option value="busy">Do not disturb</option><option value="offline">Offline (hidden)</option></select></div></div></div><div class="pwCode">Friend code: <b id="pwCode">-</b> <button class="lvchip" onclick="copyFriendCode()">Copy</button> <button class="lvchip" onclick="openFriends()">👥 Friends<span id="pwFrBadge"></span></button></div><div class="avpick" id="pwAvPick" style="display:none"></div><div class="pwGrid" id="pwStats"></div><h4 style="margin:10px 0 2px">Game history</h4><div id="pwHist"></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeModal()">Back</button></div></div> <div class="modal" id="missionModal"><div class="dialog"><h2>Misi &amp; Prestasi</h2><div id="missionBody"></div><button class="action secondary" style="width:100%;margin-top:10px" onclick="closeModal()">Back</button></div></div> <div class="modal" id="howModal"><div class="dialog"><h2>How to Play Remi</h2><div class="how">
 <h4>Goal</h4><p>Four or six players, seven cards each, played with one to six decks (two by default). Score points by forming sets and finish the round with PENTUNG. The first player to reach the target score wins the game.</p>
 <h4>Your turn</h4><p><b>1. Draw.</b> Tap the <b>Ombenan</b> pile for a hidden card, or tap the <b>Buangan</b> pile to see the latest cards and take up to one fewer card than the number of players (maximum five). You cannot take a card you previously discarded. The newest card is exempt; every older card selected must form a valid set with your hand.</p>
 <p><b>2. Open and discard.</b> Select 3 or more cards that form a set and drag them onto the table to open (buka) them. Then discard one card by double-tapping it or dragging it to the Buangan pile or the table.</p>
@@ -684,7 +684,7 @@ function newRound(first=false){
     G.deck.forEach(c=>{c.wild=c.rank===G.wild.rank; delete c.discardedBy;});
     G.players.forEach(p=>{p.hand=[];p.melds=[];p.discardJokerPenalty=0;});
     const handSize=Math.max(1,Math.min(Number(RULES.handSize)||7,Math.floor((52*RULES.decks-10)/RULES.players)));for(let n=0;n<handSize;n++)for(let p of G.players)p.hand.push(G.deck.pop());
-    G.discard=[]; G.lastDiscarder=null; G.drawn=false; G.drawSource=null; G.closeTakenFrom=[];
+    G.discard=[]; G.lastDiscarder=null; G.drawn=false; G.drawSource=null; G.closeTakenFrom=[];G.takenIds=[];
     G.phase=G.diceUsed?'draw':'dice'; G.roundOver=false; G.turn=G.dealer; G.players.forEach(p=>sortHand(p.hand)); G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[];
     log('Ronde '+G.round+' dimulai.'); render();
     if(!first) toast('Ronde baru! Joker: '+G.wild.rank+' '+G.wild.suit+(previousWild&&previousWild.rank===G.wild.rank&&previousWild.suit===G.wild.suit?'':' (berbeda dari ronde sebelumnya)'));
@@ -754,7 +754,7 @@ function drawFromDeck(){
     pushHistory(); playSFX('draw'); let drawnCard = G.deck.pop(); G.players[0].hand.push(drawnCard);
     let handEl = document.getElementById('hand'), cardNode = document.createElement('div');
     cardNode.innerHTML = cardHTML(drawnCard, '', 'fly-deck'); handEl.appendChild(cardNode.firstElementChild);
-    G.drawn=true; G.drawSource='deck'; G.phase='discard'; G.closeTakenFrom=[]; G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[]; selected.clear();
+    G.drawn=true; G.drawSource='deck'; G.phase='discard'; G.closeTakenFrom=[];G.takenIds=[]; G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[]; selected.clear();
     log('Ambil ombenan.'); setTimeout(render, 350);
 }
 function takeDiscard(){
@@ -763,7 +763,7 @@ function takeDiscard(){
     let c=G.discard.pop(); c.fromDiscard=true; G.players[0].hand.push(c);
     let handEl = document.getElementById('hand'), cardNode = document.createElement('div');
     cardNode.innerHTML = cardHTML(c, '', 'fly-discard'); handEl.appendChild(cardNode.firstElementChild);
-    G.drawn=true; G.drawSource='single'; G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];
+    G.drawn=true; G.drawSource='single'; G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.takenIds=[c.id];
     G.phase='discard'; G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[]; selected.clear(); log('Ambil buangan.'); setTimeout(render, 350);
 }
 function canFormMeld(targetCard, handCards){
@@ -818,7 +818,7 @@ function executeTakeMulti(count){
     if(probe.some(c=>c.discardedBy===0)||!window.canCompleteDiscardPick(hand,older,[top])){toast('Pickup ditolak: kartu buangan milik sendiri tidak boleh diambil, dan kartu di bawah kartu terbaru harus membentuk set yang valid.');return;}
     closeModal(); pushHistory(); playSFX('draw'); let taken = G.discard.splice(-count);
     taken.forEach(c=>c.fromDiscard=true); G.players[0].hand.push(...taken); G.drawn=true; G.drawSource='double';
-    G.closeTakenFrom=[...new Set(taken.map(x=>x.discardedBy))].filter(x=>x!==undefined);
+    G.closeTakenFrom=[...new Set(taken.map(x=>x.discardedBy))].filter(x=>x!==undefined);G.takenIds=taken.map(c=>c.id);
     G.mandatoryMeldCards = taken.slice(0,-1);
     G.pentungEligibleCardIds = [taken[taken.length-1].id];
     G.forbiddenPentungCardIds=[];
@@ -1019,7 +1019,7 @@ function tryClose(){
 }
 function endTurn(){
     clearCpuTimer();
-    G.phase='draw'; G.drawn=false; G.drawSource=null; G.closeTakenFrom=[]; G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[];
+    G.phase='draw'; G.drawn=false; G.drawSource=null; G.closeTakenFrom=[];G.takenIds=[]; G.mandatoryMeldCards=[]; G.pentungEligibleCardIds=[]; G.forbiddenPentungCardIds=[];
     if(!G.deck.length){finishDeckRound();return;} G.turn=nextTurnSeat(G.turn); render();
 }
 
@@ -1148,18 +1148,26 @@ function triggerFireworks(){
     }
     animate();
 }
+/* PENTUNG penalty rule: only a player whose card, taken from Buangan THIS turn, ended up inside one of the closer's valid sets is penalised.
+   The owner of the PENTUNG (leftover) card is not penalised for that card. */
+function pentungVictims(winner){
+  if(winner===null||winner===undefined||!G.players[winner])return [];
+  const w=G.players[winner],taken=new Set(G.takenIds||[]);if(!taken.size)return [];
+  const inSets=new Set([...w.melds.flat(),...scorePlayer(w).groups.flat()].map(c=>c.id)),v=new Set();
+  [...w.melds.flat(),...w.hand].forEach(c=>{if(taken.has(c.id)&&inSets.has(c.id)&&typeof c.discardedBy==='number'&&c.discardedBy!==winner)v.add(c.discardedBy)});
+  return [...v]}
 function finishRound(winner,s){
     clearCpuTimer();
     if(G.roundOver)return; G.roundOver=true; G.phase='over'; G.roundWinner=winner; if(s&&Array.isArray(s.dead)&&s.dead.length){const priorDirection=G.direction===-1?-1:1;G.direction=-priorDirection;G.lastPentungDirectionRound=G.round;log('Pentung! Arah permainan berbalik: '+(G.direction===1?'searah jarum jam':'berlawanan arah jarum jam')+'.');}
-    if(winner === 0) { if(s&&s.dead&&s.dead.length) playPentungOutcome(true); else playSFX('win'); playerProfile.wins=(playerProfile.wins||0)+1; profiles[currentProfileIndex].wins=playerProfile.wins; } else if(winner !== null) { if(G.closeTakenFrom&&G.closeTakenFrom.includes(0)) playPentungOutcome(false); else playSFX('lose'); }
-    let results=[], globalPentungBonus=0, pentungCards=[];
+    if(winner === 0) { if(s&&s.dead&&s.dead.length) playPentungOutcome(true); else playSFX('win'); playerProfile.wins=(playerProfile.wins||0)+1; profiles[currentProfileIndex].wins=playerProfile.wins; } else if(winner !== null) { if(pentungVictims(winner).includes(0)) playPentungOutcome(false); else playSFX('lose'); }
+    let results=[], globalPentungBonus=0, pentungCards=[]; const _victims=(winner!==null&&s&&s.dead&&s.dead.length)?pentungVictims(winner):[];
     if(winner!==null && s && s.dead.length>0){ pentungCards=[...s.dead]; globalPentungBonus=pentungCards.reduce((sum,c)=>sum+pentungCardPoints(c),0); }
     G.players.forEach((p,i)=>{
         let sc=scorePlayer(p), delta=0, pentungBonus=0, pentungCardsList=[], pentungPenalty=0;
         if(winner!==null && i===winner){ pentungCardsList=pentungCards; pentungBonus=globalPentungBonus; sc.dead=[]; sc.bad=0; delta=sc.good+pentungBonus; }
         else {
             delta=sc.total;
-            if(winner!==null && G.closeTakenFrom && G.closeTakenFrom.includes(i)) pentungPenalty=globalPentungBonus;
+            if(winner!==null && _victims.includes(i)) pentungPenalty=globalPentungBonus;
         }
         let jokerPen = p.discardJokerPenalty || 0;
         delta = delta - pentungPenalty + jokerPen;
@@ -1260,12 +1268,12 @@ function settle(c,fromEl,tag,verb,from){const slot=$('discardTop');const hand=$(
  fly(cardHTML(c),rect(fromEl),rect(hand),()=>afterPick(c))}
 window.takeDiscard=function(){clearCpuTimer();if(G.turn!==0||G.phase!=='draw'||!G.discard.length)return;if(G.discard[G.discard.length-1].discardedBy===0){toast('You cannot take your own discard.');return}pushHistory();playSFX('draw');
  const slot=$('discardTop'),r=rect(slot),c=G.discard.pop();c.fromDiscard=true;G.players[0].hand.push(c);
- G.drawn=true;G.drawSource='single';G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.phase='discard';G.noDiscardIds=[c.id];G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[c.id];selected.clear();log('Ambil buangan.');
+ G.drawn=true;G.drawSource='single';G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.takenIds=[c.id];G.phase='discard';G.noDiscardIds=[c.id];G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[c.id];selected.clear();log('Ambil buangan.');
  const top=G.discard[G.discard.length-1];slot.innerHTML=top?cardHTML(top):'—';
  notify(G.players[0].name,'picked',[c],'from Buangan');fly(cardHTML(c),r,rect($('hand')),()=>afterPick(c))};
 window.drawFromDeck=function(){clearCpuTimer();if(G.turn!==0||G.phase!=='draw')return;if(!G.deck.length){finishDeckRound();return}
  pushHistory();playSFX('draw');const dk=document.querySelector('.deck'),r=rect(dk),c=G.deck.pop();G.players[0].hand.push(c);
- G.drawn=true;G.drawSource='deck';G.phase='discard';G.closeTakenFrom=[];G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[];selected.clear();log('Ambil ombenan.');
+ G.drawn=true;G.drawSource='deck';G.phase='discard';G.closeTakenFrom=[];G.takenIds=[];G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[];selected.clear();log('Ambil ombenan.');
  $('drawCount').textContent=G.deck.length+' krt';notify(G.players[0].name,'drew a card from Ombenan');
  fly(cardHTML(c),{left:r.left+r.width/2-22,top:r.top+r.height/2-32,width:44,height:64},rect($('hand')),()=>afterPick(c))};
 // discard pile: animate only when a new card lands
@@ -1445,18 +1453,18 @@ window.RULES={players:4,decks:2,handSize:7,target:10000,keepPicked:true,multiPic
 (function(){
 const $=id=>document.getElementById(id),rect=e=>e.getBoundingClientRect(),tbl=document.querySelector('.table'),DEF={players:4,decks:2,handSize:7,target:10000,keepPicked:true,multiPick:true,undo:'earn',aceRule:'strict',botDifficulty:'normal'};
 const artStyle=document.createElement('style');artStyle.textContent='.table.custom-art{background-color:transparent!important;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}.table.custom-art .felt3d{display:none!important}';document.head.appendChild(artStyle);
-const LAY={4:{img:'assets/tables/table-4-player-wide-bg.jpg',fb:IMG4,r:1672/941,er:3.0,c:[50.2,46],s:[{ch:[50,87],tg:[50,62.5],r:1},{ch:[20,46],tg:[19,68],b:1},{ch:[50,9],tg:[50,20.5],r:1},{ch:[79,46],tg:[81,68],b:1}]},
-6:{img:'assets/tables/table-6-player-wide-bg.jpg',fb:IMG6,r:1276/1233,er:2.9,c:[50.2,42.2],s:[{ch:[50,81],tg:[50,63],r:1},{ch:[20,60],tg:[-3,63],b:1},{ch:[17,28],tg:[-3,29],b:1},{ch:[50,8],tg:[50,19.5],r:1},{ch:[84,28],tg:[103,29],b:1},{ch:[80,60],tg:[103,63],b:1}]}};
+const LAY={4:{img:'assets/tables/table-4-player-wide-bg.jpg',fb:IMG4,r:1672/941,er:3.0,c:[50.2,46],s:[{ch:[50,87],tg:[50,62.5],r:1},{ch:[20,46],tg:[29.5,46],b:1},{ch:[50,9],tg:[50,20.5],r:1},{ch:[79,46],tg:[70.5,46],b:1}]},
+6:{img:'assets/tables/table-6-player-wide-bg.jpg',fb:IMG6,r:1276/1233,er:2.9,c:[50.2,42.2],s:[{ch:[50,81],tg:[50,63],r:1},{ch:[20,60],tg:[29,57],b:1},{ch:[17,28],tg:[25.5,33],b:1},{ch:[50,8],tg:[50,19.5],r:1},{ch:[84,28],tg:[74.5,33],b:1},{ch:[80,60],tg:[71,57],b:1}]}};
 LAY[2]={img:'assets/tables/table-2-player.jpg',bgImg:'assets/tables/table-2-player-wide-bg.jpg',r:16/9,er:3.0,c:[50.2,46],s:[
  {ch:[50,87],tg:[50,63],r:1,ml:[50,72]},{ch:[50,9],tg:[50,20],r:1,ml:[50,32]}]};
 LAY[3]={img:'assets/tables/table-3-player.jpg',bgImg:'assets/tables/table-3-player-wide-bg.jpg',r:16/9,er:3.0,c:[50.2,46],s:[
- {ch:[50,87],tg:[50,63],r:1,ml:[50,73]},{ch:[17,45],tg:[17,68],b:1,ml:[27,52]},{ch:[83,45],tg:[83,68],b:1,ml:[73,52]}]};
+ {ch:[50,87],tg:[50,63],r:1,ml:[50,73]},{ch:[17,45],tg:[25,43],b:1,ml:[25,56]},{ch:[83,45],tg:[75,43],b:1,ml:[75,56]}]};
 LAY[5]={img:'assets/tables/table-5-player.jpg',bgImg:'assets/tables/table-5-player-wide-bg.jpg',r:16/9,er:3.0,c:[50.2,46],s:[
  {ch:[50,87],tg:[50,63],r:1,ml:[50,75]},
- {ch:[18,68],tg:[14,76],b:1,ml:[22,81]},
- {ch:[18,27],tg:[15,28],b:1,ml:[22,40]},
- {ch:[82,27],tg:[85,28],b:1,ml:[78,40]},
- {ch:[82,68],tg:[86,76],b:1,ml:[78,81]}]};
+ {ch:[18,68],tg:[22,68],b:1,ml:[22,81]},
+ {ch:[18,27],tg:[22,27],b:1,ml:[22,40]},
+ {ch:[82,27],tg:[78,27],b:1,ml:[78,40]},
+ {ch:[82,68],tg:[78,68],b:1,ml:[78,81]}]};
 let curN=4;
 /* Haptics: light vibration on Android. Turn off with localStorage.remi_haptics='off'. */
 window.haptic=function(p){try{if(localStorage.getItem('remi_haptics')==='off')return;const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H){if(Array.isArray(p))H.notification({type:'SUCCESS'});else H.impact({style:p<=10?'LIGHT':'MEDIUM'});return}if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
@@ -1560,6 +1568,28 @@ body.fan #hand .card{rotate:var(--fan,0deg);translate:0 var(--fy,0px);transform-
 .frow .fst{font-size:11px;color:#ffe3a0;white-space:nowrap}.frow button{border:0;border-radius:8px;padding:4px 9px;font-size:11px;background:#3a2a1a;color:#ffe3a0}.frow button.ok{background:#1f5a34;color:#c6f6d5}
 .hrow{display:grid;grid-template-columns:1.25fr 1.2fr .7fr .6fr;gap:6px;align-items:center;padding:5px 2px;border-bottom:1px solid #ffffff14;font-size:11px}
 .hrow .hr{font-weight:700;text-align:center;border-radius:8px;padding:2px 4px}.hr.W{background:#1f5a34;color:#c6f6d5}.hr.L{background:#5a1f1f;color:#fed7d7}.hr.D{background:#3a3a3a;color:#ddd}.hrow .hp{text-align:right;color:#ffe3a0}
+#emoTray.show{display:block!important;width:238px;max-height:calc(100vh - 160px);overflow:auto}
+.trTabs{display:flex;gap:4px;margin-bottom:6px}.trTabs button{flex:1;padding:5px 6px;border-radius:9px;border:1px solid #c99b4e66;background:#2a1d12;color:#ffe3a0;font:700 11px Georgia,serif}.trTabs button.on{background:#e7bd67;color:#2b1d0a}
+.trGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.trGrid button,.trTargets button,.trBack{padding:6px 8px;border-radius:9px;border:1px solid #c99b4e66;background:#2a1d12;color:#ffe3a0;font:600 12px Georgia,serif;white-space:nowrap}
+.trObjs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.trObjs button{display:flex;flex-direction:column;align-items:center;padding:5px 1px;border-radius:9px;border:1px solid #c99b4e66;background:#2a1d12;color:#ffe3a0}
+.trObjs button span{font-size:22px;line-height:1.1}.trObjs small{font-size:8.5px;line-height:1.1;text-align:center}
+.trTargets{display:grid;gap:5px}.trTargets button{display:flex;align-items:center;gap:7px;text-align:left}.trTargets .pav{width:26px;height:26px;font-size:15px;border-width:1.5px}
+.trHint{font-size:10.5px;color:#cfe0d4;margin:2px 0 5px}.trBack{margin-top:6px;width:100%}
+.cpu-say.say2{max-width:190px;font-size:11.5px;z-index:61}
+.thrObj{position:fixed;left:0;top:0;font-size:30px;z-index:900;pointer-events:none;filter:drop-shadow(0 4px 3px #0009)}
+.thrP{position:fixed;left:0;top:0;z-index:890;pointer-events:none;font-size:12px}
+.thrSplat{position:fixed;z-index:55;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(var(--flip));animation:thrSplat 3.8s ease-out forwards}
+@keyframes thrSplat{0%{opacity:0;scale:.2}12%{opacity:1;scale:1.18}22%{scale:1}78%{opacity:1}100%{opacity:0;translate:0 14px}}
+.thrSplat svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0007)}
+.thrDrip{position:absolute;top:68%;width:5px;height:14px;border-radius:0 0 5px 5px;transform-origin:top;animation:thrDrip 2.4s ease-in forwards;opacity:.9}
+@keyframes thrDrip{from{transform:scaleY(.1)}to{transform:scaleY(2.4) translateY(10px)}}
+.thrStars{position:fixed;z-index:56;pointer-events:none;width:0;height:0;animation:thrSpin 1.1s linear 2}.thrStars b{position:absolute;font-size:14px;left:-7px;top:-7px}
+@keyframes thrSpin{to{transform:rotate(360deg)}}
+.thrRing{position:fixed;z-index:56;pointer-events:none;border:3px solid #7dd3fc;border-radius:50%;animation:thrRing .7s ease-out forwards}
+@keyframes thrRing{from{width:10px;height:10px;opacity:.9;margin:-5px 0 0 -5px}to{width:110px;height:110px;opacity:0;margin:-55px 0 0 -55px}}
+.thrGlow{position:fixed;z-index:56;pointer-events:none;width:120px;height:90px;margin:-45px 0 0 -60px;border-radius:50%;background:radial-gradient(#ff8fa3aa,#ff8fa300 70%);animation:thrGlow 1.2s ease-out forwards}
+@keyframes thrGlow{from{opacity:0;scale:.4}30%{opacity:1}to{opacity:0;scale:1.3}}
+body.lowfx .thrSplat{animation-duration:2.2s}
 .cpu-say.emo{font-size:13px;padding:6px 11px}.cpu-say.emo span{font-size:18px}
 #apkPill{position:absolute;left:12px;bottom:10px;z-index:5;display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:#18110ef0;border:1px solid #e7bd67;color:#ffe3a0;font:11px Georgia,serif}#apkPill button{padding:4px 10px;border-radius:9px;border:0;background:#e7bd67;color:#2b1d0a;font:700 11px Georgia,serif}
 #emoBtn{position:fixed;left:8px;top:104px;z-index:58;width:38px;height:38px;border-radius:50%;border:2px solid #c99b4e;background:#18110ef0;font-size:20px;display:none;color:#fff}
@@ -1582,7 +1612,7 @@ body.lowfx #fog,body.lowfx #leaves,body.lowfx #fireflies{display:none!important}
 @media (prefers-reduced-motion:reduce){.seat.on{animation:none}}.cpu-seat.active{border:2px solid #ffe08a!important;box-shadow:0 0 0 3px #f4cf6a44,0 0 20px #ffd76dcc!important;background:linear-gradient(135deg,#5b421c,#183228)!important}.turn-now{position:fixed;z-index:1100;top:7px;left:50%;transform:translateX(-50%);padding:6px 13px;border:1px solid #ffe08a;border-radius:18px;background:#17271fee;color:#ffe6a0;font-weight:900;font-size:11px;box-shadow:0 3px 14px #0009;pointer-events:none}.rn-btn{font:800 10px system-ui;padding:5px 8px;border:1px solid #c99b4e;border-radius:9px;background:#302719;color:#ffe3a0}.rn-overlay{position:fixed;inset:0;z-index:3000;background:#000c;display:none;align-items:center;justify-content:center;padding:18px}.rn-overlay.show{display:flex}.rn-panel{width:min(440px,96vw);max-height:82vh;overflow:auto;background:#18271f;border:2px solid #c99b4e;border-radius:16px;padding:16px;color:#f6ecd0;box-shadow:0 15px 50px #000d}.rn-panel h2{margin:0 0 8px;color:#ffe3a0}.rn-panel li{margin:7px 0;line-height:1.4}.rn-panel .rn-close{width:100%;margin-top:12px;padding:10px;border:1px solid #c99b4e;border-radius:9px;background:#62451f;color:#fff1c9;font-weight:800}`;style.textContent+=`.rn-history{display:grid;gap:8px;margin-top:12px}.rn-history details{border:1px solid #80683f;border-radius:10px;background:#21352a;padding:9px 11px}.rn-history details[open]{background:#263c30;border-color:#d2aa5b}.rn-history summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:900;color:#ffe3a0}.rn-history summary::-webkit-details-marker{display:none}.rn-history .rn-ver{color:#fff0c4}.rn-history .rn-date{font-size:10px;color:#c8b995;font-weight:600}.rn-history .rn-release-title{font-size:12px;color:#f5dfad;margin:7px 0 4px;font-weight:800}.rn-history p{font-size:12px;line-height:1.5;margin:5px 0 2px;color:#e8e0ca}`;document.head.appendChild(style);
  const b=document.createElement('button');b.className='rn-btn';b.textContent='ⓘ What’s New';b.style.cssText='position:fixed;z-index:1500;right:12px;top:12px';document.body.appendChild(b);const syncRnButton=()=>{b.style.display=document.body.classList.contains('ingame')?'none':'block'};new MutationObserver(syncRnButton).observe(document.body,{attributes:true,attributeFilter:['class']});syncRnButton();
  const o=document.createElement('div');o.className='rn-overlay';o.innerHTML=`<div class="rn-panel"><h2>Remi Nusantara · Version History</h2><p><b>Complete release archive · 1.1.1–1.1.20</b></p><div class="rn-history" id="rnHistory"></div><p><small>Browse every documented numbered release. Online rooms use the host’s selected rules and settings.</small></p><button class="rn-close" type="button">Close</button></div>`;document.body.appendChild(o);
- const releases=[{'version': '1.1.33', 'date': '23 December 2026', 'title': 'Invite friends to your room', 'notes': 'Invite friends to your online room from the lobby (Invite friends button) or the Friends window. Friends get an invitation banner and can join with one tap. Friends with Do not disturb or who are offline cannot be invited.'}, {'version': '1.1.32', 'date': '22 December 2026', 'title': 'Friends and visible status', 'notes': 'Add friends with a friend code (profile window or main menu). Friends can see each other\'s status: In game, Online, Away, Do not disturb or Offline. Pending requests and strangers see nothing. Emotes now also work in offline games and the bots answer them.'}, {'version': '1.1.31', 'date': '22 December 2026', 'title': 'Profile window and chatty bots', 'notes': 'New profile window (tap your name in the game or the profile card in the main menu): avatar, username, status (Auto, Online, Away, Do not disturb, Offline), play time, win rate, streaks, favourite table and a history of your rounds and games. Everything syncs to your online account. In online games the bots now answer your emotes. Fixed online players being treated as bots in some situations.'}, {'version': '1.1.30', 'date': '21 December 2026', 'title': 'Buangan pickup rule enforced', 'notes': 'Taking 2 or more cards from Buangan is now only allowed if every card under the top card can be laid in a valid set this turn. Fixed CPUs (and online bots) that took cards and never laid them, which happened when Aces were involved. Ace rule: 3 Aces count only if none came from Buangan; 4 Aces of 4 different suits always count. Includes the online Undo fix.'}, {'version': '1.1.29', 'date': '21 December 2026', 'title': 'Online undo and three-Aces fixes', 'notes': 'Fixed: the host\'s unlimited Undo now works for players who joined online (their Undo button never enabled). Three Aces of different suits in your hand now score at round end under the 3-in-hand rule; a Buangan pickup only restricts laying the set during the turn it was taken.'}, {'version': '1.1.28', 'date': '20 December 2026', 'title': 'Native settings, updatable service worker', 'notes': 'The service worker logic now updates over the air. Native plugins, permissions and the icon are declared in native/native.json; when they change, older installs are offered the new APK. Added microphone permission for voice chat, native haptics, share sheet and Android back button.'}, {'version': '1.1.27', 'date': '20 December 2026', 'title': 'Full over-the-air updates', 'notes': 'Updates now download every changed file (images, audio, game code), check each one and roll back automatically if a new version fails to start. The first time, install the new APK so the update service is included.'}, {'version': '1.1.26', 'date': '20 December 2026', 'title': 'Online accounts and global leaderboard', 'notes': 'Progress, missions, achievements and themes now sync to your online account (Cloudflare D1). New global leaderboard. Bots keep their names and speech bubbles in online games.'}, {'version': '1.1.25', 'date': '19 December 2026', 'title': 'Emotes, missions and themes', 'notes': 'Fixed the stretched 4 and 6 player tables and narrowed the name boxes. Added online emotes, daily challenges, achievements, table themes, a first-game tutorial and a curved card hand. The 4 and 6 player table art now loads from files, which makes the game file about 1 MB smaller.'}, {'version': '1.1.24', 'date': '19 December 2026', 'title': 'Feel and polish update', 'notes': 'Player name chips moved off the chairs in all modes. CPU opponents now have names, avatars and short reactions. Win streaks, golden firefly win effect, small synthesized sounds, vibration on Android, and new Reduce effects and Vibration switches in Options.'}, {'version': '1.1.22', 'date': '19 December 2026', 'title': '3-player table fix and updater repo fix', 'notes': 'Table artwork for 2, 3 and 5 players now loads through a fallback chain and can no longer end up invisible. Fixed a script error that aborted offline game start. Table images are now real JPEG files. The updater now checks the remi_nusantara_test repository. The Cloudflare room server now supports 2, 3 and 5 player rooms.'}, {'version': '1.1.20', 'date': '19 December 2026', 'title': 'GitHub updater connection fix', 'notes': 'Fixed the update-check request triggering a cross-origin preflight by removing non-safelisted Cache-Control and Pragma request headers. Retained cache-busting through a unique URL query and fetch cache:no-store. Improved error reporting so GitHub HTTP and browser request failures are distinguishable.'}, {'version': '1.1.19', 'date': '19 December 2026', 'title': 'Multiplayer Undo, direction, and reliable updates', 'notes': 'Fixed Unlimited Undo availability for remote multiplayer players by honoring the host-authoritative undo eligibility flag. Preserved Pentung direction across host snapshots, player-perspective rotation, round transitions, and room recovery. Reworked the in-game updater to fetch the current GitHub release without reusing a stale ETag, use a fresh monotonic build ID for rollback-safe releases, and keep the installed HTML version consistent without requiring users to clear browser cache. Updated the release archive automatically with this entry.'}, {'version': '1.1.15', 'date': '17 December 2026', 'title': 'Offline profile launch fix', 'notes': 'Fixed the New Game profile submission path: after saving the player profile, the app now enters the active-game view before starting the offline match. This prevents the table from remaining hidden behind the non-game screen state.'}, {'version': '1.1.14', 'date': '17 December 2026', 'title': 'Correct Joker meld points', 'notes': 'Jokers inside any valid meld/set are worth 5 points each, including a set of three or more Jokers. Jokers left outside a valid set remain invalid and score −50 each. Corrected meld scoring without changing the dead-Joker penalty.'}, {'version': '1.1.13', 'date': '17 December 2026', 'title': 'Joker set scoring correction', 'notes': 'Three or more wild Jokers together now form one valid meld/set and are scored as a group, not as separate dead cards. Any leftover group of fewer than three Jokers is invalid and scores −50 points per card. Applied consistently to meld validation, hand scoring, discard-pick validation, and CPU meld evaluation.'}, {'version': '1.1.12', 'date': '17 December 2026', 'title': 'Full release history', 'notes': 'Rebuilt What’s New as a permanent version archive. All documented releases from 1.1.1 through 1.1.11 remain available in the menu.'}, {'version': '1.1.11', 'date': '17 December 2026', 'title': 'Embedded losing audio removal', 'notes': 'Removed the old losing MP3 embedded as Base64 directly in the HTML and removed its legacy playback route. Losing outcomes use the losing horn followed by one of the newer voice variations. Updated the build identifier.'}, {'version': '1.1.10', 'date': '17 December 2026', 'title': 'Legacy Tempek asset cleanup', 'notes': 'Removed the standalone legacy Tempek MP3, its asset mapping, and its legacy playback handler from both client and www copies. Kept the losing horn and five new voice variations.'}, {'version': '1.1.9', 'date': '17 December 2026', 'title': 'Five-player chair order', 'notes': 'Kept Player 1 at the south seat. Additional seats follow from the host’s left side around the table: lower-left, upper-left, upper-right, then lower-right.'}, {'version': '1.1.8', 'date': '17 December 2026', 'title': 'Losing voice variations', 'notes': 'Added five short voice-expression clips. Losing outcomes play the losing horn followed by a randomly selected voice variation, avoiding the same clip twice consecutively on each client. Applied to offline and online losing paths.'}, {'version': '1.1.7', 'date': '17 December 2026', 'title': 'Battery and rendering optimization', 'notes': 'Reduced decorative leaves from 42 to 22, limited ambience to active visible unpaused matches, capped ambience at 30 FPS and 1.5× canvas pixel ratio, paused animated fog outside matches, reduced deck-hint polling, and removed unnecessary social-position polling. Bot decision logic was not downgraded.'}, {'version': '1.1.6', 'date': '17 December 2026', 'title': 'Pentung direction and Joker rotation', 'notes': 'After a Pentung, play direction reverses for the following round, in offline and online play. The next round’s Joker cannot repeat the exact rank and suit used in the previous round.'}, {'version': '1.1.5', 'date': '17 December 2026', 'title': 'Online CPU difficulty', 'notes': 'Added host-only Easy / Normal / Hard CPU difficulty selection to online room setup. The selected difficulty applies to CPU seats and is restored after reconnect/host recovery or when a disconnected player’s seat becomes CPU-controlled.'}, {'version': '1.1.4', 'date': '17 December 2026', 'title': 'Bot gameplay improvements', 'notes': 'Improved Easy bots’ recognition of valid mandatory multi-card discard pickups. Normal and Hard bots became less conservative near deck exhaustion. Pentung evaluation happens after mandatory meld cards have been opened. Existing card-counting and difficulty selection were preserved.'}, {'version': '1.1.3', 'date': '17 December 2026', 'title': 'Table background correction', 'notes': 'Reworked 2-, 3-, and 5-player wide table backgrounds with proportion-preserving compositions. Kept table artwork sharp and undistorted, extended the surrounding floor and foliage naturally, and removed heavy blurred side panels.'}, {'version': '1.1.2', 'date': '17 December 2026', 'title': 'Player-count, Buangan, and voice chat update', 'notes': 'Repaired table geometry for 2-, 3-, and 5-player games. Scaled maximum Buangan pickup count to player count, blocked taking one’s own discarded cards, and validated mandatory older cards in multi-picks for humans, CPUs, and host-authoritative online actions. Added Push to Talk and Continuous voice modes, including Space-to-talk on desktop. Moved What’s New to the main menu.'}, {'version': '1.1.1', 'date': '17 December 2026', 'title': 'Expanded player options and safety rules', 'notes': 'Added 2–6 player selections for offline and online play with matching seat layouts and room allocation. Added strict/flexible Ace formation settings, stronger 2/3-card Buangan validation, protected Undo immediately after a valid multi-pick (including online host-authoritative Undo), active-turn banner, and active-seat highlights. This is the earliest numbered release archive available in the project files.'}];
+ const releases=[{'version': '1.1.34', 'date': '24 December 2026', 'title': 'Pentung fix, chatty bots and throwing things', 'notes': 'Fixed: the owner of the PENTUNG (leftover) card is no longer penalised; only players whose card formed a valid set are. Name boxes are back at their seats. History now records finished games only. Bots now comment on the real situation (cards, joker, chances, scores) with many varied lines. New Throw tab: throw eggs, tomatoes, cakes, bananas, sandals, water balloons and roses at players, with animations and sounds. Bots react and sometimes throw back.'}, {'version': '1.1.33', 'date': '23 December 2026', 'title': 'Invite friends to your room', 'notes': 'Invite friends to your online room from the lobby (Invite friends button) or the Friends window. Friends get an invitation banner and can join with one tap. Friends with Do not disturb or who are offline cannot be invited.'}, {'version': '1.1.32', 'date': '22 December 2026', 'title': 'Friends and visible status', 'notes': 'Add friends with a friend code (profile window or main menu). Friends can see each other\'s status: In game, Online, Away, Do not disturb or Offline. Pending requests and strangers see nothing. Emotes now also work in offline games and the bots answer them.'}, {'version': '1.1.31', 'date': '22 December 2026', 'title': 'Profile window and chatty bots', 'notes': 'New profile window (tap your name in the game or the profile card in the main menu): avatar, username, status (Auto, Online, Away, Do not disturb, Offline), play time, win rate, streaks, favourite table and a history of your rounds and games. Everything syncs to your online account. In online games the bots now answer your emotes. Fixed online players being treated as bots in some situations.'}, {'version': '1.1.30', 'date': '21 December 2026', 'title': 'Buangan pickup rule enforced', 'notes': 'Taking 2 or more cards from Buangan is now only allowed if every card under the top card can be laid in a valid set this turn. Fixed CPUs (and online bots) that took cards and never laid them, which happened when Aces were involved. Ace rule: 3 Aces count only if none came from Buangan; 4 Aces of 4 different suits always count. Includes the online Undo fix.'}, {'version': '1.1.29', 'date': '21 December 2026', 'title': 'Online undo and three-Aces fixes', 'notes': 'Fixed: the host\'s unlimited Undo now works for players who joined online (their Undo button never enabled). Three Aces of different suits in your hand now score at round end under the 3-in-hand rule; a Buangan pickup only restricts laying the set during the turn it was taken.'}, {'version': '1.1.28', 'date': '20 December 2026', 'title': 'Native settings, updatable service worker', 'notes': 'The service worker logic now updates over the air. Native plugins, permissions and the icon are declared in native/native.json; when they change, older installs are offered the new APK. Added microphone permission for voice chat, native haptics, share sheet and Android back button.'}, {'version': '1.1.27', 'date': '20 December 2026', 'title': 'Full over-the-air updates', 'notes': 'Updates now download every changed file (images, audio, game code), check each one and roll back automatically if a new version fails to start. The first time, install the new APK so the update service is included.'}, {'version': '1.1.26', 'date': '20 December 2026', 'title': 'Online accounts and global leaderboard', 'notes': 'Progress, missions, achievements and themes now sync to your online account (Cloudflare D1). New global leaderboard. Bots keep their names and speech bubbles in online games.'}, {'version': '1.1.25', 'date': '19 December 2026', 'title': 'Emotes, missions and themes', 'notes': 'Fixed the stretched 4 and 6 player tables and narrowed the name boxes. Added online emotes, daily challenges, achievements, table themes, a first-game tutorial and a curved card hand. The 4 and 6 player table art now loads from files, which makes the game file about 1 MB smaller.'}, {'version': '1.1.24', 'date': '19 December 2026', 'title': 'Feel and polish update', 'notes': 'Player name chips moved off the chairs in all modes. CPU opponents now have names, avatars and short reactions. Win streaks, golden firefly win effect, small synthesized sounds, vibration on Android, and new Reduce effects and Vibration switches in Options.'}, {'version': '1.1.22', 'date': '19 December 2026', 'title': '3-player table fix and updater repo fix', 'notes': 'Table artwork for 2, 3 and 5 players now loads through a fallback chain and can no longer end up invisible. Fixed a script error that aborted offline game start. Table images are now real JPEG files. The updater now checks the remi_nusantara_test repository. The Cloudflare room server now supports 2, 3 and 5 player rooms.'}, {'version': '1.1.20', 'date': '19 December 2026', 'title': 'GitHub updater connection fix', 'notes': 'Fixed the update-check request triggering a cross-origin preflight by removing non-safelisted Cache-Control and Pragma request headers. Retained cache-busting through a unique URL query and fetch cache:no-store. Improved error reporting so GitHub HTTP and browser request failures are distinguishable.'}, {'version': '1.1.19', 'date': '19 December 2026', 'title': 'Multiplayer Undo, direction, and reliable updates', 'notes': 'Fixed Unlimited Undo availability for remote multiplayer players by honoring the host-authoritative undo eligibility flag. Preserved Pentung direction across host snapshots, player-perspective rotation, round transitions, and room recovery. Reworked the in-game updater to fetch the current GitHub release without reusing a stale ETag, use a fresh monotonic build ID for rollback-safe releases, and keep the installed HTML version consistent without requiring users to clear browser cache. Updated the release archive automatically with this entry.'}, {'version': '1.1.15', 'date': '17 December 2026', 'title': 'Offline profile launch fix', 'notes': 'Fixed the New Game profile submission path: after saving the player profile, the app now enters the active-game view before starting the offline match. This prevents the table from remaining hidden behind the non-game screen state.'}, {'version': '1.1.14', 'date': '17 December 2026', 'title': 'Correct Joker meld points', 'notes': 'Jokers inside any valid meld/set are worth 5 points each, including a set of three or more Jokers. Jokers left outside a valid set remain invalid and score −50 each. Corrected meld scoring without changing the dead-Joker penalty.'}, {'version': '1.1.13', 'date': '17 December 2026', 'title': 'Joker set scoring correction', 'notes': 'Three or more wild Jokers together now form one valid meld/set and are scored as a group, not as separate dead cards. Any leftover group of fewer than three Jokers is invalid and scores −50 points per card. Applied consistently to meld validation, hand scoring, discard-pick validation, and CPU meld evaluation.'}, {'version': '1.1.12', 'date': '17 December 2026', 'title': 'Full release history', 'notes': 'Rebuilt What’s New as a permanent version archive. All documented releases from 1.1.1 through 1.1.11 remain available in the menu.'}, {'version': '1.1.11', 'date': '17 December 2026', 'title': 'Embedded losing audio removal', 'notes': 'Removed the old losing MP3 embedded as Base64 directly in the HTML and removed its legacy playback route. Losing outcomes use the losing horn followed by one of the newer voice variations. Updated the build identifier.'}, {'version': '1.1.10', 'date': '17 December 2026', 'title': 'Legacy Tempek asset cleanup', 'notes': 'Removed the standalone legacy Tempek MP3, its asset mapping, and its legacy playback handler from both client and www copies. Kept the losing horn and five new voice variations.'}, {'version': '1.1.9', 'date': '17 December 2026', 'title': 'Five-player chair order', 'notes': 'Kept Player 1 at the south seat. Additional seats follow from the host’s left side around the table: lower-left, upper-left, upper-right, then lower-right.'}, {'version': '1.1.8', 'date': '17 December 2026', 'title': 'Losing voice variations', 'notes': 'Added five short voice-expression clips. Losing outcomes play the losing horn followed by a randomly selected voice variation, avoiding the same clip twice consecutively on each client. Applied to offline and online losing paths.'}, {'version': '1.1.7', 'date': '17 December 2026', 'title': 'Battery and rendering optimization', 'notes': 'Reduced decorative leaves from 42 to 22, limited ambience to active visible unpaused matches, capped ambience at 30 FPS and 1.5× canvas pixel ratio, paused animated fog outside matches, reduced deck-hint polling, and removed unnecessary social-position polling. Bot decision logic was not downgraded.'}, {'version': '1.1.6', 'date': '17 December 2026', 'title': 'Pentung direction and Joker rotation', 'notes': 'After a Pentung, play direction reverses for the following round, in offline and online play. The next round’s Joker cannot repeat the exact rank and suit used in the previous round.'}, {'version': '1.1.5', 'date': '17 December 2026', 'title': 'Online CPU difficulty', 'notes': 'Added host-only Easy / Normal / Hard CPU difficulty selection to online room setup. The selected difficulty applies to CPU seats and is restored after reconnect/host recovery or when a disconnected player’s seat becomes CPU-controlled.'}, {'version': '1.1.4', 'date': '17 December 2026', 'title': 'Bot gameplay improvements', 'notes': 'Improved Easy bots’ recognition of valid mandatory multi-card discard pickups. Normal and Hard bots became less conservative near deck exhaustion. Pentung evaluation happens after mandatory meld cards have been opened. Existing card-counting and difficulty selection were preserved.'}, {'version': '1.1.3', 'date': '17 December 2026', 'title': 'Table background correction', 'notes': 'Reworked 2-, 3-, and 5-player wide table backgrounds with proportion-preserving compositions. Kept table artwork sharp and undistorted, extended the surrounding floor and foliage naturally, and removed heavy blurred side panels.'}, {'version': '1.1.2', 'date': '17 December 2026', 'title': 'Player-count, Buangan, and voice chat update', 'notes': 'Repaired table geometry for 2-, 3-, and 5-player games. Scaled maximum Buangan pickup count to player count, blocked taking one’s own discarded cards, and validated mandatory older cards in multi-picks for humans, CPUs, and host-authoritative online actions. Added Push to Talk and Continuous voice modes, including Space-to-talk on desktop. Moved What’s New to the main menu.'}, {'version': '1.1.1', 'date': '17 December 2026', 'title': 'Expanded player options and safety rules', 'notes': 'Added 2–6 player selections for offline and online play with matching seat layouts and room allocation. Added strict/flexible Ace formation settings, stronger 2/3-card Buangan validation, protected Undo immediately after a valid multi-pick (including online host-authoritative Undo), active-turn banner, and active-seat highlights. This is the earliest numbered release archive available in the project files.'}];
  const historyBox=o.querySelector('#rnHistory');
  historyBox.innerHTML=releases.map((r,i)=>`<details ${i===0?'open':''}><summary><span class="rn-ver">${r.version}</span><span>${r.title}</span><span class="rn-date">${r.date}</span></summary><div class="rn-release-title">${r.title}</div><p>${r.notes}</p></details>`).join('');
  b.addEventListener('click',()=>o.classList.add('show'));o.querySelector('.rn-close').addEventListener('click',()=>o.classList.remove('show'));o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')});
@@ -1776,8 +1806,8 @@ function deckValue(p,idx,vc){const hand=p.hand,op=p.melds.reduce((s,m)=>s+meldPo
  const base=evalHand(hand,vc).v-2;val+=Math.max(0,1-sum)*(op+base);return val}
 function canComplete(hand,mand){return coverPlans(hand,mand,1).length>0}
 function takeCards(p,idx,k){const taken=G.discard.splice(-k);taken.forEach(c=>c.fromDiscard=true);p.hand.push(...taken);
- if(k===1){const c=taken[0];G.drawSource='single';G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.forbiddenPentungCardIds=[c.id];log(p.name+' ambil buangan '+c.rank+c.suit+'.')}
- else{G.lastTake={idx,ids:taken.map(c=>c.id)};G.drawSource='double';G.closeTakenFrom=[...new Set(taken.map(x=>x.discardedBy))].filter(x=>x!==undefined&&x!==null);G.mandatoryMeldCards=taken.slice(0,-1);G.pentungEligibleCardIds=[taken[k-1].id];G.forbiddenPentungCardIds=[];log(p.name+' ambil '+k+' buangan '+taken.map(c=>c.rank+c.suit).join(' ')+'.')}
+ if(k===1){const c=taken[0];G.drawSource='single';G.closeTakenFrom=c.discardedBy!==undefined?[c.discardedBy]:[];G.takenIds=[c.id];G.forbiddenPentungCardIds=[c.id];log(p.name+' ambil buangan '+c.rank+c.suit+'.')}
+ else{G.lastTake={idx,ids:taken.map(c=>c.id)};G.drawSource='double';G.closeTakenFrom=[...new Set(taken.map(x=>x.discardedBy))].filter(x=>x!==undefined&&x!==null);G.takenIds=taken.map(c=>c.id);G.mandatoryMeldCards=taken.slice(0,-1);G.pentungEligibleCardIds=[taken[k-1].id];G.forbiddenPentungCardIds=[];log(p.name+' ambil '+k+' buangan '+taken.map(c=>c.rank+c.suit).join(' ')+'.')}
  AI.onTake(idx,taken)}
 async function drawPhase(idx){const p=G.players[idx];if(!G.deck.length){finishDeckRound();return}
  const vc=visCounts(p),pile=G.discard,top=pile[pile.length-1];let pick=0;
@@ -1801,13 +1831,13 @@ async function drawPhase(idx){const p=G.players[idx];if(!G.deck.length){finishDe
   // opportunity instead of holding out for a theoretical better blind draw.
   let margin=prof().margin;if(G.deck.length<=Math.max(6,G.players.length*3))margin*=.5;if(G.deck.length<=Math.max(2,G.players.length))margin=0;
   if(best&&best.v>dv+margin)pick=best.k}
- if(pick)takeCards(p,idx,pick);else{p.hand.push(G.deck.pop());G.drawSource='deck';G.closeTakenFrom=[];G.forbiddenPentungCardIds=[];log(p.name+' ambil ombenan.')}
+ if(pick)takeCards(p,idx,pick);else{p.hand.push(G.deck.pop());G.drawSource='deck';G.closeTakenFrom=[];G.takenIds=[];G.forbiddenPentungCardIds=[];log(p.name+' ambil ombenan.')}
  G.phase='discard';render()}
 function rollbackTake(p,idx){const t=G.lastTake;if(!t||t.idx!==idx)return false;
  const back=p.hand.filter(c=>t.ids.includes(c.id)).sort((a,b)=>t.ids.indexOf(a.id)-t.ids.indexOf(b.id));
  p.hand=p.hand.filter(c=>!t.ids.includes(c.id));back.forEach(c=>{delete c.fromDiscard});G.discard.push(...back);
  if(G.holds&&G.holds[idx])G.holds[idx]=G.holds[idx].filter(h=>!t.ids.includes(h.id));
- G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[];G.closeTakenFrom=[];G.lastTake=null;
+ G.mandatoryMeldCards=[];G.pentungEligibleCardIds=[];G.forbiddenPentungCardIds=[];G.closeTakenFrom=[];G.takenIds=[];G.lastTake=null;
  log(p.name+' batal ambil buangan (aturan susunan wajib).');
  if(!G.deck.length){finishDeckRound();return true}
  p.hand.push(G.deck.pop());G.drawSource='deck';log(p.name+' ambil ombenan.');return true}
@@ -1910,7 +1940,7 @@ function drop(id){delete MP.peers[id];delete MP.spectators[id];if(!MP.started){M
 function hostTimers(){if(timerStarted)return;timerStarted=true;every(()=>{const t=Date.now();Object.keys(MP.peers).forEach(id=>{if(t-MP.peers[id].seen>40000)drop(id)});MP.mq&&MP.mq.pub(base()+'/__hb',{t:'hb'})},8000);every(()=>{if(MP.started)MP.push(true)},5000);every(()=>{const m=$('modal');if(!m||!MP.started)return;const sh=m.classList.contains('show')&&!m.classList.contains('hold');if(sh&&!MP.modalSent){MP.modalSent=true;pubAll({t:'modal',html:m.innerHTML})}else if(!m.classList.contains('show')&&MP.modalSent){MP.modalSent=false;pubAll({t:'modalclose'})}},400)}
 let lastPush=0,pushT=null;MP.push=force=>{if(!MP.started||MP.role!=='host')return;const go=()=>{lastPush=Date.now();pushT=null;Object.keys(MP.peers).forEach(id=>{const k=toSeat(id);if(k>0)sendTo(id,{t:'snap',snap:snapFor(k),undoMulti:MP.multiUndoPlayer===id&&!!MP.multiUndoSnapshot,undoAvailable:!!(MP.onlineUndoStack.length&&MP.onlineUndoStack[MP.onlineUndoStack.length-1].actorId===id&&MP.onlineUndoStack[MP.onlineUndoStack.length-1].after===JSON.stringify(G))})});Object.keys(MP.spectators).forEach(id=>sendTo(id,{t:'spectate',snap:spectatorSnap(),rules:RULES,n:MP.n}));MP.mq&&MP.mq.pub(base()+'/__state',{t:'state',state:{G:JSON.parse(JSON.stringify(G)),direction:G.direction===-1?-1:1,started:MP.started,n:MP.n,lobby:MP.lobby,hostId:MP.id,rules:JSON.parse(JSON.stringify(RULES))},started:MP.started,lobby:MP.lobby})};if(force||Date.now()-lastPush>150)go();else if(!pushT)pushT=setTimeout(go,150)};
 MP.completeRoom=()=>{if(MP.role==='host'&&MP.mq){MP.mq.pub(base()+'/__complete',{t:'complete'});pubAll({t:'complete'})}};
-const _mpFinishRound=window.finishRound;if(typeof _mpFinishRound==='function')window.finishRound=function(w,s){const n=G.players.length,k=window._rotK||0,victims=(G.closeTakenFrom||[]).map(i=>(i+k)%n),absoluteWinner=w===null?null:(w+k)%n,pentung=!!(s&&s.dead&&s.dead.length);const r=_mpFinishRound.apply(this,arguments);if(MP.role==='host'&&MP.started){pubAll({t:'roundSfx',winner:absoluteWinner,victims,pentung});if(window._remote){if(absoluteWinner===0)playSFXAsset('mantap');else if(absoluteWinner!==null)playLosingSFX()}else if(absoluteWinner===0&&!pentung){playSFXAsset('mantap')}else if(absoluteWinner!==null&&absoluteWinner!==0&&!victims.includes(0)){playLosingSFX()}}if(MP.role==='host'&&G.players.some(p=>p.score>=targetScoreSetting))MP.completeRoom();return r};
+const _mpFinishRound=window.finishRound;if(typeof _mpFinishRound==='function')window.finishRound=function(w,s){const n=G.players.length,k=window._rotK||0,victims=((s&&s.dead&&s.dead.length)?pentungVictims(w):[]).map(i=>(i+k)%n),absoluteWinner=w===null?null:(w+k)%n,pentung=!!(s&&s.dead&&s.dead.length);const r=_mpFinishRound.apply(this,arguments);if(MP.role==='host'&&MP.started){pubAll({t:'roundSfx',winner:absoluteWinner,victims,pentung});if(window._remote){if(absoluteWinner===0)playSFXAsset('mantap');else if(absoluteWinner!==null)playLosingSFX()}else if(absoluteWinner===0&&!pentung){playSFXAsset('mantap')}else if(absoluteWinner!==null&&absoluteWinner!==0&&!victims.includes(0)){playLosingSFX()}}if(MP.role==='host'&&G.players.some(p=>p.score>=targetScoreSetting))MP.completeRoom();return r};
 const _mpStartGame=window.startGame;if(typeof _mpStartGame==='function')window.startGame=function(){const r=_mpStartGame.apply(this,arguments);if(MP.role==='host'&&MP.started){MP.onlineUndoStack=[];MP.onlineUndoAvailable=false;MP.push(true)}return r};
 MP.onNote=(name,verb,cards,extra)=>{if(MP.role==='host'&&MP.started)pubAll({t:'note',name,verb,cards:(cards||[]).map(c=>({rank:c.rank,suit:c.suit})),extra})};MP.onRoll=rolls=>{if(MP.role==='host'&&MP.started)pubAll({t:'dice',rolls})};MP.onCeremony=()=>{if(MP.role==='host'&&MP.started)pubAll({t:'ceremony'})};MP.onRound=()=>{if(MP.role!=='host'||!MP.started)return;MP.onlineUndoStack=[];MP.onlineUndoAvailable=false;MP.multiUndoSnapshot=null;MP.multiUndoFingerprint=null;MP.multiUndoPlayer=null;Object.keys(MP.peers).forEach(id=>{const k=toSeat(id);if(k>0)sendTo(id,{t:'round',snap:snapFor(k)})});const waiting=Object.keys(MP.spectators);for(const id of waiting){const k=G.players.findIndex((p,i)=>i>0&&!p.remote&&!MP.lobby.some(L=>L.seat===i));if(k<1)break;const sp=MP.spectators[id],p=G.players[k];p.name=sp.name;p.remote=true;p.cpu=false;p.peer=id;MP.lobby.push({id,name:sp.name,seat:k});delete MP.spectators[id];MP.peers[id]={seen:Date.now()};sendTo(id,{t:'takeover',seat:k,n:MP.n,name:sp.name,snap:snapFor(k),rules:RULES});}lobbyPush();MP.push(true)};MP.onCele=w=>{if(MP.role!=='host'||!MP.started)return;pubAll({t:'cele',w});if(window._remote)playPentungOutcome(w===0)};
 const _mpPlaySFX=window.playSFX;window.playSFX=function(type){if(MP.role==='host'&&MP.started&&!['win','lose','pentung'].includes(type))pubAll({t:'sfx',s:type});return _mpPlaySFX.apply(this,arguments)};
@@ -1957,7 +1987,13 @@ function mpSocialVisible(){const el=$('mpSocial');if(!el)return;const show=!!(MP
 addEventListener('resize',()=>{if($('mpSocial')?.style.display!=='none')mpSocialVisible();});
 function mpChatToggle(){mpSocialState.chatOpen=!mpSocialState.chatOpen;$('mpChatPanel')?.classList.toggle('open',mpSocialState.chatOpen);if(mpSocialState.chatOpen){mpSocialState.unread=0;$('mpChatUnread').textContent='';$('mpChatInput')?.focus();}}
 function mpChatRender(m){const log=$('mpChatLog');if(!log)return;const row=document.createElement('div');row.className='mpChatLine';const b=document.createElement('b');b.textContent=(m.name||'Player')+': ';const t=document.createElement('span');t.textContent=m.text||'';const tm=document.createElement('time');tm.textContent=new Date(m.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});row.append(b,t,tm);log.appendChild(row);while(log.children.length>100)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;}
-function mpChatReceive(m){if(!m||m.t!=='chat')return;if(typeof m.text==='string'&&m.text.slice(0,3)==='§B:'){window.onBotEmote&&window.onBotEmote(m);return}if(typeof m.text==='string'&&m.text.slice(0,3)==='§E:'){window.onEmote&&window.onEmote(m);return}mpChatRender(m);if(!mpSocialState.chatOpen&&m.id!==MP.id){mpSocialState.unread++;$('mpChatUnread').textContent=' · '+mpSocialState.unread;}}
+function mpChatReceive(m){if(!m||m.t!=='chat')return;if(typeof m.text==='string'&&m.text.slice(0,3)==='§B:'){window.onBotEmote&&window.onBotEmote(m);return}if(typeof m.text==='string'){const h3=m.text.slice(0,3);if(h3==='§T:'){window.onThrow&&window.onThrow(m);return}if(h3==='§U:'){window.onBotThrow&&window.onBotThrow(m);return}if(h3==='§C:'){window.onBotChat&&window.onBotChat(m);return}}if(typeof m.text==='string'&&m.text.slice(0,3)==='§E:'){window.onEmote&&window.onEmote(m);return}mpChatRender(m);if(!mpSocialState.chatOpen&&m.id!==MP.id){mpSocialState.unread++;$('mpChatUnread').textContent=' · '+mpSocialState.unread;}}
+const botQ=[];let botBusy=false;
+function botPump(){const t=botQ.shift();if(t===undefined){botBusy=false;return}botBusy=true;try{MP.mq&&MP.mq.pub(base()+'/chat',{text:t})}catch(e){}setTimeout(botPump,700)}
+function botSend(t){botQ.push(t);if(!botBusy)botPump()}
+window.mpSendThrow=function(o,name){try{if(!MP.mq||!MP.role)return false;MP.mq.pub(base()+'/chat',{text:'§T:'+(+o)+':'+String(name).replace(/[:§]/g,'')});return true}catch(e){return false}};
+window.mpSendBotThrow=function(bot,o,name){if(MP.role!=='host')return false;botSend('§U:'+String(bot).replace(/[:§]/g,'')+':'+(+o)+':'+String(name).replace(/[:§]/g,''));return true};
+window.mpSendBotChat=function(text){if(MP.role!=='host'||typeof text!=='string'||text.slice(0,3)!=='§C:')return false;botSend(text);return true};
 window.mpSendBotEmote=function(name,e,k){try{if(!MP.mq||MP.role!=='host')return false;MP.mq.pub(base()+'/chat',{text:'§B:'+String(name).replace(/[:§]/g,'')+':'+e+':'+k});return true}catch(err){return false}};
 window.mpSendEmote=function(i){try{if(!MP.mq||!MP.role)return false;MP.mq.pub(base()+'/chat',{text:'§E:'+i});return true}catch(err){return false}};
 function mpChatSend(e){if(e){e.preventDefault();e.stopPropagation();}const input=$('mpChatInput'),text=(input?.value||'').trim();if(!text||!MP.mq||!MP.role)return false;try{MP.mq.pub(base()+'/chat',{text});input.value='';}catch(err){console.warn('Chat send failed',err);toast('Could not send chat message. Check room connection.');}return false;}
@@ -2101,7 +2137,7 @@ window.CPU_PERSONAS=[
 const per=(p,i)=>{if(!p||i===0||p.human||p.remote||p.cpu===false)return null;return CPU_PERSONAS.find(x=>x.name===p.name)||CPU_PERSONAS[(i-1)%CPU_PERSONAS.length]};
 window.avOf=(p,i)=>{const x=per(p,i);if(x)return x.av;if(i===0&&window.__myAvatar)return window.__myAvatar();return p.name[0].toUpperCase()};
 const st={melds:[],last:{},over:false,round:-1};window.__v11=st;
-function say(i,kind){try{const x=per(G.players[i],i);if(!x)return;const now=Date.now();if(now-(st.last[i]||0)<5000)return;st.last[i]=now;
+function say(i,kind){if(window.__remiTalk)return false; /* replaced by the situation-aware talk engine */ try{const x=per(G.players[i],i);if(!x)return;const now=Date.now();if(now-(st.last[i]||0)<5000)return;st.last[i]=now;
  const el=document.getElementById('seat'+i);if(!el)return;const r=el.getBoundingClientRect(),a=x.l[kind],b=document.createElement('div');
  b.className='cpu-say';b.textContent=a[Math.floor(Math.random()*a.length)];b.style.left=Math.max(80,Math.min(innerWidth-80,r.left+r.width/2))+'px';b.style.top=Math.max(34,r.top-4)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),2700)}catch(e){}}
 window.cpuSay=say;
@@ -2134,7 +2170,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const $=id=>document.getElementById(id);
 let M={};
 function load(){let o={};try{o=JSON.parse(LS('remi_meta_v1')||'{}')||{}}catch(e){}
- M=Object.assign({wins:0,rounds:0,melds:0,pentung:0,streak:0,bestStreak:0,onlineRounds:0,onlineWins:0,modes:{},stars:0,dailyDone:0,ach:{},daily:null,theme:'hutan',tutorial:false,playSec:0,since:0,gamesPlayed:0,gamesWon:0,avatar:'🦅',statusPref:'auto',mc:{},history:[]},o);if(!M.since)M.since=Date.now();if(!Array.isArray(M.history))M.history=[]}
+ M=Object.assign({wins:0,rounds:0,melds:0,pentung:0,streak:0,bestStreak:0,onlineRounds:0,onlineWins:0,modes:{},stars:0,dailyDone:0,ach:{},daily:null,theme:'hutan',tutorial:false,playSec:0,since:0,gamesPlayed:0,gamesWon:0,avatar:'🦅',statusPref:'auto',mc:{},history:[]},o);if(!M.since)M.since=Date.now();M.history=(Array.isArray(M.history)?M.history:[]).filter(h=>h&&h.k==='G').slice(0,40)}
 let merging=false;function save(){LS('remi_meta_v1',JSON.stringify(M));if(!merging&&window.__cloudSchedule)__cloudSchedule()}
 load();
 
@@ -2197,13 +2233,14 @@ window.metaOnRoundEnd=function(winner,pent){const n=(typeof G!=='undefined'&&G&&
  else M.streak=0;recordHistory(winner,n,online);checkAch()};
 
 /* ---------- round / game history ---------- */
-function recordHistory(winner,n,online){try{const me=G.players[0],delta=Math.round(me.score-(window.__sb||0));
- M.history.unshift({t:Date.now(),k:'R',n,on:online?1:0,r:winner===0?'W':(winner===null||winner===undefined?'D':'L'),p:delta});
- if(n)M.mc[n]=(M.mc[n]||0)+1;
- const champ=G.players.find(p=>p.score>=targetScoreSetting);
- if(champ){M.gamesPlayed++;const won=champ===me;if(won)M.gamesWon++;M.history.unshift({t:Date.now()+1,k:'G',n,on:online?1:0,r:won?'W':'L',p:Math.round(me.score)})}
- if(M.history.length>60)M.history.length=60}catch(e){}}
-
+function recordHistory(winner,n,online){try{
+ if(n)M.mc[n]=(M.mc[n]||0)+1;                       // counters only: rounds are NOT written to the history list
+ if(window.__t0===undefined)window.__t0=Date.now();
+ const me=G.players[0],champ=G.players.find(p=>p.score>=targetScoreSetting);
+ if(champ){M.gamesPlayed++;const won=champ===me;if(won)M.gamesWon++;
+  M.history.unshift({t:Date.now(),k:'G',n,on:online?1:0,r:won?'W':'L',p:Math.round(me.score),rd:G.round||0,du:Math.max(0,Math.round((Date.now()-window.__t0)/1000))});
+  if(M.history.length>40)M.history.length=40;window.__t0=undefined}
+ }catch(e){}}
 /* ---------- missions screen ---------- */
 window.menuMissions=function(){ensureDaily();const d=M.daily,done=d.list.filter(c=>c.done).length;
  const dl=d.list.map(c=>{const t=DT.find(x=>x.id===c.id),pc=Math.round(100*c.p/t.goal);return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${c.done?'✅':'🎯'} ${t.t}</span><span>${c.p}/${t.goal}</span></div><div style="height:6px;border-radius:9px;background:#0007;overflow:hidden"><div style="height:100%;width:${pc}%;background:${c.done?'#7fe09a':'#e7bd67'}"></div></div></div>`}).join('');
@@ -2260,7 +2297,7 @@ window.onEmote=function(m){try{const k=+String(m.text).slice(3),e=EM[k];if(!e||t
  const r=el.getBoundingClientRect(),b=document.createElement('div');b.className='cpu-say emo';b.innerHTML='<span>'+e[0]+'</span> '+e[1];
  b.style.left=Math.max(80,Math.min(innerWidth-80,r.left+r.width/2))+'px';b.style.top=Math.max(34,r.top-4)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),2700);
  if(i>0&&window.haptic)haptic(10);
- if(!(typeof MP!=='undefined'&&MP&&MP.on)||MP.role==='host')botReply(k)}catch(e){}};
+ if(!(typeof MP!=='undefined'&&MP&&MP.on)||MP.role==='host'){if(!(window.botTalkEmote&&botTalkEmote(k)))botReply(k)}}catch(e){}};
 
 /* ---------- glue: run after every render ---------- */
 const _r=window.render;
@@ -2268,7 +2305,7 @@ window.render=function(){const out=_r.apply(this,arguments);try{
  const ig=document.body.classList.contains('ingame'),on=ig;
  buildEmo();$('emoBtn').style.display=on?'block':'none';if(!on)$('emoTray').classList.remove('show');
  if(ig&&!M.tutorial&&!tshown&&!(typeof MP!=='undefined'&&MP&&MP.on))setTimeout(()=>{if(document.body.classList.contains('ingame'))showTutorial()},1400);
- if(typeof G!=='undefined'&&G&&G.players&&!G.roundOver)window.__sb=G.players[0].score;
+ if(typeof G!=='undefined'&&G&&G.players&&!G.roundOver){window.__sb=G.players[0].score;if(G.round===1&&window.__t0===undefined)window.__t0=Date.now()}
  if(window.__paintProfile)__paintProfile();
  fan()}catch(e){}return out};
 
@@ -2291,7 +2328,7 @@ function mergeMeta(l,c){c=c||{};const o=Object.assign({},c,l);
  o.playSec=Math.max(+l.playSec||0,+c.playSec||0);o.gamesPlayed=Math.max(+l.gamesPlayed||0,+c.gamesPlayed||0);o.gamesWon=Math.max(+l.gamesWon||0,+c.gamesWon||0);
  o.since=Math.min(...[+l.since,+c.since].filter(x=>x>0),Date.now());o.avatar=l.avatar||c.avatar||'🦅';o.statusPref=l.statusPref||c.statusPref||'auto';
  o.mc=Object.assign({},c.mc||{});for(const k in (l.mc||{}))o.mc[k]=Math.max(+l.mc[k]||0,+(c.mc||{})[k]||0);
- {const seen=new Set(),all=[...(l.history||[]),...(c.history||[])].filter(h=>h&&!seen.has(h.t+h.k)&&seen.add(h.t+h.k));all.sort((a,b)=>b.t-a.t);o.history=all.slice(0,60)}
+ {const seen=new Set(),all=[...(l.history||[]),...(c.history||[])].filter(h=>h&&h.k==='G'&&!seen.has(h.t)&&seen.add(h.t));all.sort((a,b)=>b.t-a.t);o.history=all.slice(0,40)}
  if(l.daily&&c.daily&&l.daily.k===c.daily.k)o.daily={k:l.daily.k,bonus:!!(l.daily.bonus||c.daily.bonus),list:l.daily.list.map((x,i)=>{const y=(c.daily.list||[]).find(z=>z.id===x.id)||{};return{id:x.id,p:Math.max(x.p,y.p||0),done:!!(x.done||y.done)}})};
  else o.daily=l.daily||c.daily||null;
  o.streak=l.streak||0;o.theme=l.theme||c.theme;return o}
@@ -2349,7 +2386,7 @@ function renderProfile(){const st=effStatus(),nm=myName(),un=myUser();
   ['Current streak',M.streak],['PENTUNG wins',M.pentung],['Sets opened',M.melds],['Online rounds',M.onlineRounds],['Online wins',M.onlineWins],['Stars ⭐',M.stars],
   ['Achievements',Object.keys(M.ach||{}).length+' / '+AC.length],['Favourite table',fav?fav[0]+' players':'-'],['Member since',M.since?new Date(M.since).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'-']];
  $('pwStats').innerHTML=cards.map(c=>'<div><b>'+esc(c[1])+'</b><small>'+c[0]+'</small></div>').join('');
- $('pwHist').innerHTML=(M.history||[]).length?M.history.map(h=>'<div class="hrow"><span>'+fmtDate(h.t)+'</span><span>'+h.n+' players · '+(h.on?'Online':'Offline')+(h.k==='G'?' · Game':'')+'</span><span class="hr '+h.r+'">'+(h.r==='W'?(h.k==='G'?'🏆 Win':'Win'):h.r==='L'?'Loss':'Draw')+'</span><span class="hp">'+(h.k==='G'?h.p:(h.p>0?'+':'')+h.p)+'</span></div>').join(''):'<small style="color:#cfe0d4">No rounds played yet. Your recent rounds and games will appear here.</small>';
+ $('pwHist').innerHTML=(M.history||[]).length?M.history.map(h=>'<div class="hrow"><span>'+fmtDate(h.t)+'</span><span>'+h.n+' players · '+(h.on?'Online':'Offline')+(h.rd?' · '+h.rd+' rounds':'')+(h.du?' · '+fmtDur(h.du):'')+'</span><span class="hr '+h.r+'">'+(h.r==='W'?'🏆 Win':'Loss')+'</span><span class="hp">'+h.p+'</span></div>').join(''):'<small style="color:#cfe0d4">No finished games yet. Only completed games are listed here, to keep it short.</small>';
  paintProfile()}
 window.openProfileWin=function(){renderProfile();$('pwAvPick').style.display='none';$('playerWin').classList.add('show')};
 // play time: counted while the app is visible and a game is on screen (saved on the device every 30 s)
@@ -2520,6 +2557,297 @@ try{const A=P().App;if(A&&A.addListener)A.addListener('backButton',()=>{
  if(A&&A.addListener)A.addListener('appStateChange',s=>{window._paused=!s.isActive})}catch(e){}
 // native share sheet for room codes (Android WebView has no Web Share API)
 try{const S=P().Share;if(S&&S.share){const ns=navigator.share;navigator.share=function(d){return S.share({title:d&&d.title,text:d&&d.text,url:d&&d.url,dialogTitle:'Share'})};try{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true})}catch(e){}}}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v17: varied bot talk, throwing things, Emotes + Throw tray ===== */
+(function(){
+'use strict';
+/* ===== Bot dialogue content. Slots: {1} {2} {3} are filled from the game situation. Tones: s=serious, j=joke, b=boast, w=warm ===== */
+const TXT={
+ roundStart:{ // 1=joker rank, 2=copies not yet seen, 3=round number
+  s:['Joker ronde ini {1}. Simpan baik-baik.','Ronde {3}. Joker {1}, hitung kartu dengan teliti.','Joker {1}: baru {2} yang belum kelihatan.','Fokus. Joker {1} bisa membalik keadaan.','Kunci ronde ini ada di kartu {1}.','Ada {2} kartu {1} yang masih bersembunyi.'],
+  j:['Joker {1}? Semoga nyasar ke tanganku!','Ronde {3} dimulai, joker {1}. Dompet siap-siap.','Kalau dapat {1} aku traktir. Eh, tidak jadi.','Joker {1} lagi. Dia memang pilih kasih.','Ayo ronde {3}! Strategiku sudah sarapan.','{2} kartu {1} masih ngumpet. Petak umpet nih.'],
+  b:['Joker {1}? Cocok sekali buatku.','Ronde {3}. Kalian cuma penonton.','Aku sudah bisa menebak siapa pegang {1}.','Siap-siap, ronde ini milikku.'],
+  w:['Semangat semuanya! Joker-nya {1}.','Ronde {3}, semoga beruntung ya!','Main yang seru, jangan tegang. Joker {1}.']},
+ meld:{ // 1=cards, 2=points, 3=kind
+  s:['Susunan {1} terbuka. {2} poin aman.','Buka {3} {1}. Tinggal sisa kartu.','{1}: sah dan rapi.','Satu langkah lebih dekat. {1}.','Kuncian {3} sudah di meja.','{2} poin dari {1}. Perhitungan berjalan.'],
+  j:['Ta-da! {1}!','{1}, mirip kartu undangan ya.','Sulap kecil: {1} muncul dari tangan.','Meja jadi panggung, {1} masuk!','Lihat, lihat, {1} nih.','{1} keluar! Aku sendiri kaget.'],
+  b:['{1}. Bisa kalian tandingi?','Rapi, kan? {1}. Belajar dulu.','{2} poin, santai saja.','Segampang itu: {1}.','Satu {3} lagi dan kalian tertinggal.'],
+  w:['Syukurlah, {1} akhirnya jadi.','Pelan-pelan, {1} terbuka.','Senang rasanya, {1} rapi di meja.']},
+ takeMulti:{ // 1=top card, 2=count
+  s:['Ambil {2} kartu, bukan tanpa alasan. {1} di atas.','{2} kartu buangan kupakai. Semua harus jadi susunan.','Aku ambil dari {1} ke bawah. Sudah dihitung.','Perhitungan: {2} kartu, satu pertaruhan.'],
+  j:['Borong {2} kartu! Ada diskon?','{2} kartu sekaligus, kantong penuh.','Obral buangan: {2} kartu masuk keranjang.','Siapa yang buang {1}? Terima kasih ya.'],
+  b:['{2} kartu sekaligus. Berani? Aku berani.','Buangan kalian jadi hartaku.','Ambil {2}, susun semua. Gampang.'],
+  w:['Maaf ya, aku ambil {2} kartu buangan.','Terima kasih kartunya, {2} sekaligus.']},
+ takeOne:{ // 1=card
+  s:['{1} sangat berguna.','Kuambil {1}. Sudah kuhitung.','{1} cocok dengan rencanaku.','Buangan {1}, pilihan logis.'],
+  j:['Ooh {1}, jangan dibuang dong.','Barang bekas {1}, tapi masih bagus.','{1} kupungut, daur ulang!'],
+  b:['Terima kasih atas {1}-nya.','Kalian buang {1}? Kesalahan.'],
+  w:['{1} ini pas, makasih ya.','Boleh kupinjam {1}?']},
+ lostCard:{ // 1=card, 2=who took it
+  s:['{2} mengambil {1}. Kucatat.','Ah, {1} kuberikan pada {2}. Salah hitung.'],
+  j:['Eh, {1}-ku dipungut {2}!','{2}, {1} itu warisan keluarga, lho.'],
+  b:['Ambil saja {1}, {2}. Tetap tak cukup.','{2} butuh {1} untuk menang? Menyedihkan.'],
+  w:['Silakan {2}, semoga {1} berguna.']},
+ humanMeld:{ // 1=cards, 2=player
+  s:['{2} membuka {1}. Waspada.','Susunan {1} dari {2}. Mulai serius.'],
+  j:['Wah {2}, {1} keren! Ajarin dong.','{2} sok misterius, tiba-tiba {1}.'],
+  b:['{1}? Biasa saja, {2}.','Itu saja, {2}?'],
+  w:['Bagus {2}! {1} rapi.','Keren, {2}.']},
+ pentungWin:{ // 1=dead card, 2=winner(self), 3=points
+  s:['PENTUNG. {1} jadi penutup.','Selesai. Kututup dengan {1}.','Ronde ini berakhir. {1} penutupnya.'],
+  j:['PENTUNG! {1} terbang!','Tutup warung dengan {1}!','Bubar, bubar! {1} sang penutup.'],
+  b:['PENTUNG! Menyerahlah semua.','{1} penutup yang sempurna.','Sudah kubilang, ronde ini milikku.'],
+  w:['Maaf ya, PENTUNG dengan {1}.','Terima kasih sudah main, PENTUNG!']},
+ pentungVictim:{ // 1=dead card, 2=winner, 3=penalty
+  s:['Penalti {3}. Kuhitung ulang strategiku.','{2} menutup dengan kartuku. Pelajaran.'],
+  j:['Aduh, kena pentung -{3}! Dompetku!','{2}, kamu bikin dompetku tipis.','-{3}? Itu uang jajanku!'],
+  b:['Ini cuma kebetulan, {2}.','-{3}? Hanya angka.'],
+  w:['Tidak apa-apa, {2}. Selamat ya.','Kena -{3}, tapi {2} memang bagus.']},
+ pentungOther:{ // 1=dead card, 2=winner, 3=points
+  s:['{2} menutup dengan {1}. Catat polanya.','PENTUNG dari {2}. Kita lanjut.'],
+  j:['Wih, {2} pentung! Bubar, bubar!','{2}, itu {1}-nya dapat dari mana?'],
+  b:['Beruntung saja, {2}.','{1} penutup? Biasa.'],
+  w:['Selamat {2}!','Hebat, {2}!']},
+ roundWin:{ // 1=winner, 2=score
+  s:['{1} menang ronde ini. Wajar.','Skor {1} sekarang {2}.'],
+  j:['{1} menang! Traktir es teh dong.','Selamat {1}, jangan sombong ya.'],
+  b:['{1} menang sekali. Ronde berikut milikku.','Nikmati dulu, {1}.'],
+  w:['Selamat {1}, ronde yang bagus!','Mantap, {1}.']},
+ roundOther:{ // 1=winner
+  s:['Ronde selesai. {1} menang.'],j:['Ronde selesai, saatnya meratapi kartu.'],b:['Kalah satu ronde bukan akhir.'],w:['Sampai jumpa di ronde berikutnya.']},
+ deckLow:{ // 1=cards left
+  s:['Ombenan tinggal {1}. Waktu menipis.','Hitung mundur: {1} kartu.'],
+  j:['Ombenan tinggal {1}, kayak isi dompet akhir bulan.','Awas, {1} kartu lagi ombenan habis!'],
+  b:['{1} kartu. Cukup untuk menang.'],
+  w:['Tinggal {1} kartu, semangat ya.']},
+ leader:{ // 1=leader, 2=score, 3=target
+  s:['{1} memimpin dengan {2}. Target {3}.','Skor {1}: {2}. Jangan lengah.'],
+  j:['{1} sudah {2}. Kapan bagi-bagi?','{2} poin! {1}, pinjam dong.'],
+  b:['{1} unggul sementara. Sementara.'],
+  w:['Hebat {1}, {2} poin!']},
+ gameEnd:{ // 1=champion, 2=score
+  s:['{1} juara dengan {2}. Permainan bagus.','Game selesai. {1} layak menang.'],
+  j:['Juara baru: {1}! Traktiran dong.','{1} juara! Siapa yang bawa kue?'],
+  b:['{1} menang? Lain kali aku.','Selamat {1}. Tapi rematch dulu.'],
+  w:['Selamat {1}! Seru sekali main denganmu.']},
+ idle:{ // 1=cards in deck, 2=joker rank, 3=copies of joker unseen
+  s:['Ombenan {1} kartu, joker {2}.','Kartu {2} masih {3} yang belum keluar.','Aku lebih suka sabar daripada terburu.','Hitung kartu itu kebiasaan, bukan bakat.'],
+  j:['Aku lihat kalian mikir keras. Santai!','Kartu {2} lagi ngumpet di mana ya?','Kalau kalah, salahkan joker.','Ada yang lapar? Aku lapar strategi.'],
+  b:['Kalian lambat. Aku sudah tahu langkah berikutnya.','Meja ini terasa makin sempit buatmu.'],
+  w:['Pelan-pelan saja, tidak ada yang buru-buru.','Minum dulu, kalau haus.']},
+ streak:{ // 1=player, 2=wins in a row
+  s:['{1} menang {2} kali beruntun. Pola yang kuat.','Streak {1}: {2}. Patut diwaspadai.'],
+  j:['{1}, {2} kali menang? Kamu pakai pelet ya?','Hati-hati, {1} lagi panas-panasnya!'],
+  b:['{2} kali? Streak-mu kuhentikan.'],
+  w:['Hebat {1}, {2} menang berturut-turut!']},
+ emote0:{s:['Terima kasih. Itu bukan kebetulan.','Dihargai.'],j:['Aku merona nih.','Tepuk tangan dibayar? Hehe.'],b:['Aku tahu aku hebat.','Tentu saja.'],w:['Terima kasih, kamu juga mantap!','Senang kamu suka.']},
+ emote1:{s:['Lucu? Lihat nanti kalau kalah.','Senyum dulu, hitung belakangan.'],j:['Wkwk, aku ketularan!','Ketawa dulu, nangis belakangan.'],b:['Ketawa saja. Aku yang menang.'],w:['Hehe, seru ya.','Ikut senang!']},
+ emote2:{s:['Kenapa? Ada yang salah?','Tenang, itu bagian dari rencana.'],j:['Waduh juga! Ada apa sih?','Jangan bikin kaget, jantungku.'],b:['Kaget, kan? Aku memang begitu.'],w:['Tidak apa-apa, tarik napas.']},
+ emote3:{s:['Panas? Tetap tenang.','Suhu naik, fokus jangan turun.'],j:['Panas? Nyalakan kipas!','Siapa yang bakar jagung?'],b:['Aku sumber panasnya.'],w:['Minum dulu biar adem.']},
+ emote4:{s:['Sabar. Keputusan bagus butuh waktu.','Terburu-buru bikin salah.'],j:['Aku lagi loading… 99%.','Cepat? Kuda juga butuh minum.'],b:['Santai, kemenangan tidak lari.'],w:['Sebentar ya, aku mikir dulu.']},
+ emote5:{s:['Permainan belum selesai. Tapi terima kasih.','GG, sampai kartu terakhir.'],j:['GG? Belum! Kartu masih banyak.','GG dulu, kopi belakangan.'],b:['GG buat yang kalah nanti.'],w:['GG! Kamu pemain yang menyenangkan.']},
+ thrownEgg:{ // 1=thrower
+  s:['Telur. Tepat sasaran, {1}.','Kuingat itu, {1}.'],j:['Aku bukan omelet, {1}!','Telurnya mentah, emosiku matang.','Sarapan gratis? Makasih {1}!'],b:['Telur? Itu semua yang kamu punya, {1}?'],w:['Wah basah, tapi tak apa.','Telurnya jatuh, hatiku tetap utuh.']},
+ thrownTomato:{s:['Tomat. Merah, seperti niatmu, {1}.','Lemparan bagus. Kuakui.'],j:['Jus tomat gratis, makasih {1}!','Kalau jadi saus, traktir pizza ya.','Aduh, aku jadi spaghetti!'],b:['Hanya tomat? Aku tak gentar.'],w:['Sudah, sudah, jangan marah.']},
+ thrownCake:{s:['Kue? Hmm, enak. Tapi tetap kuingat.'],j:['Kue gratis! Terima kasih {1}!','Selamat ulang tahun… atau bukan?','Krimnya masuk hidung!'],b:['Kue? Aku sudah kenyang menang.'],w:['Manis sekali, {1}. Terima kasih.','Hmm, enak. Ada tambah?']},
+ thrownBanana:{s:['Kulit pisang. Klasik dan licik.'],j:['Wuaa! Aku terpeleset!','Pisang ini kayaknya dari kebun {1}.','Aku kepleset, jangan difoto!'],b:['Aku tidak mungkin tergelincir. Eh…'],w:['Awas, jangan sampai orang lain terpeleset.']},
+ thrownShoe:{s:['Sandal. Itu pelanggaran, {1}.'],j:['Sandal jepit terbang, tamat sudah!','Itu sandal siapa, {1}?','Bintang-bintang muter-muter…'],b:['Sandal? Berani juga {1}.'],w:['Aduh, tapi tidak sakit kok.']},
+ thrownBalloon:{s:['Basah. Konsentrasiku tetap utuh.'],j:['Mandi sore gratis!','Balonnya pecah, bajuku bocor.','Splash! Cuaca hari ini hujan {1}.'],b:['Basah? Aku kuat.'],w:['Segar juga ya, terima kasih.']},
+ thrownRose:{s:['Mawar. Diterima dengan hormat, {1}.'],j:['Aku jadi malu, {1}!','Ada yang naksir, nih.','Duri-nya mana? Kok tidak ada?'],b:['Tentu saja kamu mengagumiku.'],w:['Terima kasih {1}, indah sekali.','Aku simpan di saku, ya.']},
+ throwBack:{ // 1=target
+  s:['Terimalah balasanku.','Aku catat dan kubalas.'],j:['Rasakan ini, {1}!','Aku balas, tanpa ampun!','Bumerang, {1}!'],b:['Kembalikan! Dengan bunga!'],w:['Maaf, tapi ini balasannya, ya.']}
+};
+const PRE={Elang:['Hmm.','Tenang.','Dengar,','Perhatikan,'],Macan:['Auum!','Hah!','Nih,','Wih,'],Kancil:['Hehe,','Psst,','Eits,','Wah,'],Serigala:['…','Catat,','Diam,','Malam ini,'],Beruang:['Aduh,','Hmm,','Wah,','Santai,']};
+const TAIL={s:['Fokus.','Terus hitung.','Waspada.','Lanjut.'],j:['Hehe.','Wkwk.','Lucu, kan?','Ayo seru-seruan!'],b:['Lihat saja.','Siap-siap.','Mudah.','Ha!'],w:['Semangat!','Salam hangat.','Main yang seru ya.','Tetap santai.']};
+const TONE_W={Elang:{s:5,b:2,j:1,w:2},Macan:{b:5,j:3,s:1,w:1},Kancil:{j:5,s:2,b:2,w:1},Serigala:{s:6,b:2,j:1,w:1},Beruang:{w:4,j:3,s:2,b:1}};
+const TONE_ICON={s:'🤔',j:'😄',b:'😎',w:'😊'};
+
+/* ===== Engine ===== */
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const hasMP=()=>typeof MP!=='undefined'&&MP;
+const isOnline=()=>hasMP()&&MP.on&&MP.started;
+const isHost=()=>hasMP()&&MP.role==='host';
+const inGame=()=>typeof G!=='undefined'&&G&&G.players&&document.body.classList.contains('ingame');
+const canTalk=()=>inGame()&&(!(hasMP()&&MP.on)||isHost());
+const lowfx=()=>document.body.classList.contains('lowfx');
+const isBot=i=>{const p=G.players[i];return i>0&&p&&p.cpu===true&&!p.remote&&!p.human};
+const bots=()=>G.players.map((p,i)=>({p,i})).filter(x=>isBot(x.i));
+const pickBot=ex=>{const l=bots().filter(x=>!ex||!ex.includes(x.i));return l.length?l[Math.floor(Math.random()*l.length)]:null};
+const cardTxt=c=>c?c.rank+c.suit:'?';
+const meldKind=m=>{const r=m.map(c=>c.rank);if(r.every(x=>x==='A'))return 'As';if(r.every(x=>x==='J'||x==='Q'||x==='K'))return 'JQK';return new Set(m.map(c=>c.suit)).size===1?'urutan':'kembar'};
+const unseen=(rank,bi)=>{let seen=0;const add=c=>{if(c&&c.rank===rank)seen++};G.players.forEach((p,i)=>{(p.melds||[]).forEach(m=>m.forEach(add));if(i===bi)(p.hand||[]).forEach(add)});(G.discard||[]).forEach(add);return Math.max(0,((typeof RULES!=='undefined'&&RULES.decks)||2)*4-seen)};
+
+/* --- bubbles --- */
+function bubble(seat,text,icon,ms){const el=$('seat'+seat);if(!el)return;document.querySelectorAll('.cpu-say[data-s="'+seat+'"]').forEach(x=>x.remove());
+ const r=el.getBoundingClientRect(),b=document.createElement('div');b.className='cpu-say say2';b.dataset.s=seat;b.textContent=(icon?icon+' ':'')+text;
+ b.style.left=Math.max(95,Math.min(innerWidth-95,r.left+r.width/2))+'px';b.style.top=Math.max(34,r.top-4)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),ms||Math.min(7000,2800+text.length*45))}
+
+/* --- composing varied lines, never repeating a recent one --- */
+const recent=[];
+function pickTone(name,ev){const w=TONE_W[name]||{s:2,j:2,b:1,w:1},ts=['s','j','b','w'].filter(t=>TXT[ev][t]&&TXT[ev][t].length),tot=ts.reduce((a,t)=>a+(w[t]||1),0);let r=Math.random()*tot;for(const t of ts){r-=(w[t]||1);if(r<=0)return t}return ts[0]}
+function freshIdx(ev,t){const n=TXT[ev][t].length,ok=[...Array(n).keys()].filter(i=>!recent.includes(ev+t+i)),pool=ok.length?ok:[...Array(n).keys()],i=pool[Math.floor(Math.random()*pool.length)];recent.push(ev+t+i);if(recent.length>40)recent.shift();return i}
+function compose(name,ev,slots){if(!TXT[ev])return null;const t=pickTone(name,ev),i=freshIdx(ev,t),P=PRE[name]||[];
+ return{ev,t,i,pre:(P.length&&Math.random()<.33)?1+Math.floor(Math.random()*P.length):0,tail:Math.random()<.2?1+Math.floor(Math.random()*TAIL[t].length):0,
+  slots:[0,1,2].map(k=>String(slots[k]==null?'':slots[k]).replace(/:/g,'').slice(0,24))}}
+function render(name,m){const arr=TXT[m.ev]&&TXT[m.ev][m.t];if(!arr||!arr[m.i])return null;const s=arr[m.i].replace(/\{(\d)\}/g,(x,k)=>m.slots[k-1]||'');
+ const P=PRE[name]||[],pre=m.pre&&P[m.pre-1]?P[m.pre-1]+' ':'',tl=m.tail&&TAIL[m.t]&&TAIL[m.t][m.tail-1]?' '+TAIL[m.t][m.tail-1]:'';
+ let body=s;if(pre&&/,\s$/.test(pre)&&/^[A-Z][a-z]/.test(body))body=body.charAt(0).toLowerCase()+body.slice(1);
+ let out=pre+body+tl;if(out.length>84)out=pre+body;if(out.length>84)out=s;return{text:out,icon:TONE_ICON[m.t]}}
+const encode=(name,m)=>'§C:'+[String(name).replace(/[:§]/g,''),m.ev,m.t,m.i,m.pre,m.tail,...m.slots].join(':');
+window.onBotChat=function(m){try{const t=/^§C:([^:]{1,24}):([A-Za-z0-9]{2,16}):([sjbw]):(\d{1,2}):(\d):(\d):([^:]{0,24}):([^:]{0,24}):([^:]{0,24})$/.exec(String(m.text||''));if(!t||!inGame())return;
+ const j=G.players.findIndex((p,x)=>x>0&&p.name===t[1]);if(j<0)return;const r=render(t[1],{ev:t[2],t:t[3],i:+t[4],pre:+t[5],tail:+t[6],slots:[t[7],t[8],t[9]]});if(r)bubble(j,r.text,r.icon)}catch(e){}};
+
+/* --- when and who speaks (host / offline only; clients just display) --- */
+const last={any:0,bot:{}};
+function speak(idx,ev,slots,o){o=o||{};if(!canTalk()||!isBot(idx))return false;if(o.p!=null&&Math.random()>o.p)return false;
+ const p=G.players[idx],now=Date.now();
+ if(!o.force){if(now-last.any<(o.imp?2200:8000))return false;if(now-(last.bot[p.name]||0)<(o.imp?4000:18000))return false}
+ const m=compose(p.name,ev,slots||[]);if(!m)return false;last.any=now;last.bot[p.name]=now;
+ setTimeout(()=>{if(!inGame()||!canTalk())return;if(isOnline()&&isHost()&&window.mpSendBotChat)mpSendBotChat(encode(p.name,m));else{const j=G.players.findIndex((q,x)=>x>0&&q.name===p.name),r=render(p.name,m);if(j>0&&r)bubble(j,r.text,r.icon)}},o.delay==null?700+Math.random()*1100:o.delay);return true}
+window.botTalkEmote=function(k){if(!canTalk())return false;if(Math.random()>.88)return true;const b=pickBot();if(b)speak(b.i,'emote'+k,[],{imp:true,force:true,delay:900+Math.random()*1400});return true};
+
+/* --- reacting to what happens at the table --- */
+const prev={round:-1,melds:[],takeKey:'',over:false,low:{}};let hs=0;
+function roundEnded(){const w=G.roundWinner,champ=G.players.find(p=>p.score>=targetScoreSetting);
+ hs=(w===0)?hs+1:0;
+ if(w!==null&&w!==undefined&&G.players[w]){const W=G.players[w],pent=G.lastPentungDirectionRound===G.round;
+  if(pent){const dead=(scorePlayer(W).dead||[]),dt=dead.length?cardTxt(dead[0]):'?',pts=dead.reduce((a,c)=>a+pentungCardPoints(c),0),vic=pentungVictims(w).filter(isBot);
+   if(isBot(w))speak(w,'pentungWin',[dt,W.name,pts],{imp:true,p:.9});
+   vic.slice(0,2).forEach((v,k)=>speak(v,'pentungVictim',[dt,W.name,pts],{imp:true,p:.75,force:true,delay:1900+k*1900}));
+   const o=pickBot([w,...vic]);if(o)speak(o.i,'pentungOther',[dt,W.name,pts],{p:.45,delay:2200})}
+  else{if(isBot(w))speak(w,'roundWin',[W.name,W.score],{p:.6});else{const o=pickBot();if(o)speak(o.i,'roundWin',[W.name,W.score],{p:.35})}}}
+ else{const o=pickBot();if(o)speak(o.i,'roundOther',['-'],{p:.4})}
+ if(champ){const o=pickBot();if(o)speak(o.i,'gameEnd',[champ.name,champ.score],{imp:true,force:true,delay:2600})}
+ else{const best=[...G.players].sort((a,b)=>b.score-a.score)[0];if(best&&best.score>=.55*targetScoreSetting){const o=pickBot();if(o)speak(o.i,'leader',[best.name,best.score,targetScoreSetting],{p:.4,delay:3400})}}
+ if(hs>=3){const o=pickBot();if(o)speak(o.i,'streak',[G.players[0].name,hs],{imp:true,force:true,p:.8,delay:4600})}}
+function watch(){if(!canTalk())return;
+ if(G.round!==prev.round&&!G.roundOver){prev.round=G.round;prev.low={};prev.melds=G.players.map(p=>(p.melds||[]).length);prev.takeKey='';prev.over=false;
+  setTimeout(()=>{const b=pickBot();if(b&&G.wild)speak(b.i,'roundStart',[G.wild.rank,unseen(G.wild.rank,b.i),G.round],{p:.6,delay:100})},2600)}
+ G.players.forEach((p,i)=>{const c=(p.melds||[]).length,pc=prev.melds[i]||0;
+  if(c>pc&&!G.roundOver){const m=p.melds[c-1],txt=m.map(cardTxt).join(' '),kind=meldKind(m),pts=meldPoints(m);
+   if(isBot(i))speak(i,'meld',[txt,pts,kind],{p:.4});else{const b=pickBot();if(b)speak(b.i,'humanMeld',[txt,p.name],{p:.22})}}
+  prev.melds[i]=c});
+ const tk=(G.takenIds||[]).join(',');
+ if(G.phase==='discard'&&tk&&(G.drawSource==='single'||G.drawSource==='double')&&tk!==prev.takeKey){prev.takeKey=tk;const taker=G.turn,P=G.players[taker];
+  const cards=(G.takenIds||[]).map(id=>P&&((P.hand||[]).find(c=>c.id===id)||(P.melds||[]).flat().find(c=>c.id===id))).filter(Boolean);
+  if(cards.length){const top=cards[cards.length-1];
+   if(isBot(taker)){if(G.drawSource==='double')speak(taker,'takeMulti',[cardTxt(top),cards.length],{p:.55});else speak(taker,'takeOne',[cardTxt(top)],{p:.22})}
+   const vic=[...new Set(cards.map(c=>c.discardedBy))].filter(x=>typeof x==='number'&&x!==taker&&isBot(x));
+   if(vic.length)speak(vic[0],'lostCard',[cardTxt(top),P.name],{p:.3})}}
+ if(G.phase==='draw')prev.takeKey='';
+ const dl=G.deck?G.deck.length:99;[10,4].forEach(th=>{if(dl<=th&&!prev.low[th]){prev.low[th]=1;const b=pickBot();if(b)speak(b.i,'deckLow',[dl],{p:.6})}});
+ if(G.roundOver&&!prev.over){prev.over=true;roundEnded()}else if(!G.roundOver)prev.over=false}
+setInterval(()=>{if(!canTalk()||G.roundOver||Date.now()-last.any<34000||Math.random()>.45)return;const b=pickBot();if(b&&G.wild)speak(b.i,'idle',[G.deck.length,G.wild.rank,unseen(G.wild.rank,b.i)],{delay:100})},15000);
+{const _r=window.render;window.render=function(){const o=_r.apply(this,arguments);try{watch()}catch(e){}return o}}
+
+/* ===== Throwing things ===== */
+const OBJ=[{id:'egg',e:'🥚',n:'Egg'},{id:'tomato',e:'🍅',n:'Tomato'},{id:'cake',e:'🍰',n:'Cake'},{id:'banana',e:'🍌',n:'Banana'},{id:'shoe',e:'🩴',n:'Sandal'},{id:'balloon',e:'🎈',n:'Water balloon'},{id:'rose',e:'🌹',n:'Rose'}];
+const sfx=(()=>{let ac=null,nb=null;const vol=()=>{const e=$('sfxVolume'),v=e?parseFloat(e.value):1;return isFinite(v)?Math.max(0,Math.min(1,v)):1};
+ const C=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+ const NB=()=>{const c=C();if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nb};
+ const env=(g,v,t,d)=>{const n=C().currentTime+d;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*vol()),n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+t)};
+ const tone=(f1,f2,t,type,v,d)=>{try{if(!vol())return;const c=C(),o=c.createOscillator(),g=c.createGain(),n=c.currentTime+(d||0);o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);env(g,v,t,d||0);o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+t+.03)}catch(e){}};
+ const burst=(type,f1,f2,t,v,d,q)=>{try{if(!vol())return;const c=C(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+(d||0);s.buffer=NB();s.loop=true;f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f1,n);f.frequency.exponentialRampToValueAtTime(Math.max(40,f2),n+t);env(g,v,t,d||0);s.connect(f);f.connect(g);g.connect(c.destination);s.start(n);s.stop(n+t+.03)}catch(e){}};
+ const log=n=>{(window.__sfxLog=window.__sfxLog||[]).push(n);if(window.__sfxLog.length>60)window.__sfxLog.shift()};
+ return{whoosh(){log('whoosh');burst('bandpass',400,2400,.34,.16,0,1.2)},
+  hit(id){log('hit:'+id);switch(id){
+   case'egg':burst('highpass',3500,3500,.04,.28,0);burst('lowpass',1800,300,.16,.32,.02);tone(170,60,.12,'sine',.22,.01);break;
+   case'tomato':burst('lowpass',1400,180,.24,.42,0);tone(130,45,.2,'sine',.32,0);break;
+   case'cake':tone(280,80,.16,'triangle',.34,0);burst('lowpass',2200,500,.22,.22,.03);break;
+   case'banana':tone(1100,230,.42,'sine',.22,0);tone(190,390,.14,'triangle',.28,.36);tone(390,170,.2,'triangle',.28,.5);break;
+   case'shoe':burst('bandpass',1800,900,.05,.55,0);tone(320,70,.14,'triangle',.4,0);break;
+   case'balloon':burst('bandpass',2600,700,.14,.45,0);[.1,.19,.27,.36].forEach((d,i)=>tone(600+i*120,900+i*140,.06,'sine',.18,d));break;
+   case'rose':[1047,1319,1568,2093].forEach((f,i)=>tone(f,f*1.01,.3,'sine',.14,i*.09));break}}}})();
+
+const BLOB='M12 40C8 22 28 8 44 14C52 4 74 8 78 22C94 24 98 44 82 52C86 68 60 76 50 66C38 78 14 68 18 54C8 52 8 46 12 40Z';
+const SPLAT={
+ egg:{size:84,c:'#ffd23f',drips:3,svg:'<svg viewBox="0 0 100 80"><path d="'+BLOB+'" fill="#fffbe6" stroke="#f1d04b" stroke-width="2.5"/><ellipse cx="50" cy="40" rx="16" ry="13" fill="#ffb703"/><ellipse cx="45" cy="35" rx="5" ry="3" fill="#fff" opacity=".75"/></svg>'},
+ tomato:{size:90,c:'#d62828',drips:4,svg:'<svg viewBox="0 0 100 80"><path d="'+BLOB+'" fill="#e63946" stroke="#9d0208" stroke-width="2.5"/><ellipse cx="38" cy="34" rx="4" ry="2.5" fill="#ffe8a3"/><ellipse cx="60" cy="44" rx="4" ry="2.5" fill="#ffe8a3"/><ellipse cx="48" cy="52" rx="3.5" ry="2" fill="#ffe8a3"/><path d="M30 30C40 24 56 26 62 34" stroke="#ff8a8a" stroke-width="3" fill="none" opacity=".7"/></svg>'},
+ cake:{size:92,c:'#ffb3d1',drips:3,svg:'<svg viewBox="0 0 100 80"><path d="'+BLOB+'" fill="#fff4f8" stroke="#ffb3d1" stroke-width="2.5"/><circle cx="34" cy="46" r="5" fill="#ffd1e3"/><circle cx="64" cy="36" r="6" fill="#ffd1e3"/><circle cx="50" cy="34" r="6.5" fill="#d00000"/><path d="M50 28c2-6 6-8 9-8" stroke="#2d6a4f" stroke-width="2" fill="none"/></svg>'},
+ balloon:{size:98,c:'#7dd3fc',drips:3,svg:'<svg viewBox="0 0 100 80"><path d="'+BLOB+'" fill="rgba(125,211,252,.55)" stroke="#38bdf8" stroke-width="2.5"/><circle cx="36" cy="38" r="6" fill="#e0f2fe" opacity=".8"/><circle cx="62" cy="44" r="4" fill="#e0f2fe" opacity=".8"/><circle cx="50" cy="30" r="3" fill="#e0f2fe" opacity=".8"/></svg>'}};
+function point(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+function parts(c,list,n,o){o=o||{};if(lowfx())n=Math.ceil(n/3);
+ for(let k=0;k<n;k++){const e=document.createElement('span'),ch=list[k%list.length];e.className='thrP';
+  if(/[^\x00-\x7F]/.test(ch)&&!/^#/.test(ch)){e.textContent=ch;e.style.fontSize=(10+Math.random()*8)+'px'}else{e.style.background=ch;const z=3+Math.random()*5;e.style.width=z+'px';e.style.height=z+'px';e.style.borderRadius='50%'}
+  document.body.appendChild(e);const ang=o.up?(-Math.PI/2+(Math.random()-.5)*1.3):Math.random()*Math.PI*2,sp=(o.sp||50)*(.5+Math.random()),dx=Math.cos(ang)*sp,dy=Math.sin(ang)*sp+(o.up?-20:(o.g==null?40:o.g)*.5),T=(o.t||700)+Math.random()*300;
+  e.animate([{transform:'translate('+c.x+'px,'+c.y+'px) translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate('+(c.x+dx)+'px,'+(c.y+dy)+'px) translate(-50%,-50%) scale(.6)',opacity:0}],{duration:T,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>e.remove()}}
+function splat(c,id){const cfg=SPLAT[id];if(!cfg)return;const d=document.createElement('div'),w=cfg.size*(.9+Math.random()*.25);d.className='thrSplat';
+ d.style.cssText='left:'+c.x+'px;top:'+(c.y+4)+'px;width:'+w+'px;height:'+(w*.8)+'px;--rot:'+((Math.random()*40-20)|0)+'deg;--flip:'+(Math.random()<.5?-1:1)+';animation-duration:'+(lowfx()?2.2:3.8)+'s';
+ let h=cfg.svg;for(let i=0;i<cfg.drips;i++)h+='<i class="thrDrip" style="left:'+(22+Math.random()*52)+'%;background:'+cfg.c+';animation-delay:'+(.25+Math.random()*.5)+'s"></i>';d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
+function stars(c,n){const d=document.createElement('div');d.className='thrStars';d.style.left=c.x+'px';d.style.top=(c.y-26)+'px';for(let i=0;i<n;i++){const b=document.createElement('b');b.textContent='⭐';b.style.transform='rotate('+(i*360/n)+'deg) translate(0,-16px)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
+function ring(c){const d=document.createElement('div');d.className='thrRing';d.style.left=c.x+'px';d.style.top=c.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)}
+function glow(c){const d=document.createElement('div');d.className='thrGlow';d.style.left=c.x+'px';d.style.top=c.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+const SHAKE={egg:[{translate:'0 0'},{translate:'-5px 2px'},{translate:'5px -2px'},{translate:'-3px 1px'},{translate:'0 0'}],
+ tomato:[{translate:'0 0'},{translate:'-7px 3px'},{translate:'6px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],
+ cake:[{translate:'0 0',scale:'1'},{translate:'0 4px',scale:'.94'},{translate:'0 -2px',scale:'1.04'},{translate:'0 0',scale:'1'}],
+ banana:[{rotate:'0deg',translate:'0 0'},{rotate:'-22deg',translate:'0 10px'},{rotate:'12deg',translate:'0 -5px'},{rotate:'0deg',translate:'0 0'}],
+ shoe:[{translate:'0 0',rotate:'0deg'},{translate:'-13px 3px',rotate:'-10deg'},{translate:'7px -2px',rotate:'6deg'},{translate:'0 0',rotate:'0deg'}],
+ balloon:[{translate:'0 0'},{translate:'-4px 4px'},{translate:'4px -2px'},{translate:'-2px 1px'},{translate:'0 0'}],
+ rose:[{scale:'1'},{scale:'1.08'},{scale:'1'}]};
+function impact(o,to){const el=$('seat'+to);if(!el)return;const c=point(el);sfx.hit(o.id);
+ try{el.animate(SHAKE[o.id]||SHAKE.egg,{duration:o.id==='banana'?760:480,easing:'ease-out'})}catch(e){}
+ switch(o.id){
+  case'egg':splat(c,'egg');parts(c,['#fffbe6','#fff3b0','#ffd23f','#e9d8a6'],14,{sp:46});break;
+  case'tomato':splat(c,'tomato');parts(c,['#e63946','#ff6b6b','#9d0208','#ffe8a3'],16,{sp:52});break;
+  case'cake':splat(c,'cake');parts(c,['#ffb3d1','#fff0f6','#ffd166','#06d6a0','#118ab2'],16,{sp:48});break;
+  case'banana':stars(c,3);parts(c,['🍌','⭐'],6,{sp:40});break;
+  case'shoe':stars(c,4);parts(c,['💥','⭐','✨'],7,{sp:44});break;
+  case'balloon':splat(c,'balloon');parts(c,['#7dd3fc','#38bdf8','#e0f2fe','#bae6fd'],18,{sp:60,g:120});ring(c);break;
+  case'rose':parts(c,['❤️','🌸','✨','💗'],12,{up:true,sp:40,t:1100});glow(c);break}
+ if(to===0&&window.haptic)haptic(o.id==='rose'?[10,30,10]:[28,36,28])}
+function fly(from,to,o,done){const a=point(from),b=point(to),e=document.createElement('div');e.className='thrObj';e.textContent=o.e;document.body.appendChild(e);sfx.whoosh();
+ const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),arc=Math.min(130,40+dist*.25),T=Math.round(520+dist*.4);
+ const an=e.animate([{transform:'translate('+a.x+'px,'+a.y+'px) translate(-50%,-50%) rotate(0deg) scale(.7)',offset:0},
+  {transform:'translate('+(a.x+dx*.5)+'px,'+(a.y+dy*.5-arc)+'px) translate(-50%,-50%) rotate(320deg) scale(1.25)',offset:.5},
+  {transform:'translate('+b.x+'px,'+b.y+'px) translate(-50%,-50%) rotate(660deg) scale(1)',offset:1}],{duration:T,easing:'cubic-bezier(.35,.05,.65,1)',fill:'forwards'});
+ an.onfinish=()=>{e.remove();done()}}
+const lastRecv={};
+function playThrow(fi,ti,oi,react){const o=OBJ[oi],F=$('seat'+fi),T=$('seat'+ti);if(!o||!F||!T)return;window.__throwLog=(window.__throwLog||[]);window.__throwLog.push([fi,ti,o.id]);
+ fly(F,T,o,()=>{impact(o,ti);if(react)botOnThrown(ti,fi,o)})}
+window.onThrow=function(m){try{const t=/^§T:([0-6]):([^:]{1,24})$/.exec(String(m.text||''));if(!t||!inGame())return;
+ const from=(m.local||(hasMP()&&m.id===MP.id))?0:G.players.findIndex((p,x)=>x>0&&p.name===m.name),to=G.players.findIndex(p=>p.name===t[2]);if(from<0||to<0||from===to)return;
+ const now=Date.now();if(now-(lastRecv[from]||0)<700)return;lastRecv[from]=now;playThrow(from,to,+t[1],true)}catch(e){}};
+window.onBotThrow=function(m){try{const t=/^§U:([^:]{1,24}):([0-6]):([^:]{1,24})$/.exec(String(m.text||''));if(!t||!inGame())return;
+ const from=G.players.findIndex((p,x)=>x>0&&p.name===t[1]),to=G.players.findIndex(p=>p.name===t[3]);if(from<0||to<0||from===to)return;playThrow(from,to,+t[2],false)}catch(e){}};
+const retal={};
+function botOnThrown(to,from,o){if(!canTalk()||!isBot(to))return;const F=G.players[from],T=G.players[to];if(!F)return;
+ speak(to,'thrown'+cap(o.id),[F.name],{imp:true,force:true,delay:500+Math.random()*700});
+ if(o.id!=='rose'&&!isBot(from)&&Math.random()<.4&&Date.now()-(retal[T.name]||0)>9000){retal[T.name]=Date.now();
+  setTimeout(()=>{if(!inGame()||!G.players[to]||!G.players[from])return;const h=OBJ.filter(x=>x.id!=='rose'),o2=h[Math.floor(Math.random()*h.length)],oi=OBJ.indexOf(o2);
+   speak(to,'throwBack',[F.name],{imp:true,force:true,delay:0});
+   if(isOnline()&&window.mpSendBotThrow)mpSendBotThrow(T.name,oi,F.name);else window.onBotThrow({text:'§U:'+T.name+':'+oi+':'+F.name})},1900+Math.random()*1400)}}
+const sendCool={t:0};
+function doThrow(oi,ti){const now=Date.now();if(now-sendCool.t<2500){try{toast('Wait a moment before throwing again.')}catch(e){}return}
+ const tp=G.players[ti];if(!tp||ti===0)return;sendCool.t=now;
+ if(isOnline()&&window.mpSendThrow)mpSendThrow(oi,tp.name);else window.onThrow({id:'local',name:'',text:'§T:'+oi+':'+tp.name,local:true})}
+
+/* ===== Tray: Emotes + Throw ===== */
+const EMO=[['👏','Mantap!'],['😂','Wkwk'],['😮','Waduh!'],['🔥','Panas!'],['⏳','Ayo cepat'],['🤝','GG']];
+let tab='emo',pickObj=-1,lastEmo=0;
+function trayRender(){const t=$('emoTray'),body=$('trBody');if(!t||!body||!inGame())return;
+ t.querySelectorAll('.trTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(tab==='emo'){body.innerHTML='<div class="trGrid">'+EMO.map((e,i)=>'<button data-e="'+i+'">'+e[0]+' '+e[1]+'</button>').join('')+'</div>'}
+ else if(pickObj<0){body.innerHTML='<div class="trHint">Pick something to throw</div><div class="trObjs">'+OBJ.map((o,i)=>'<button data-o="'+i+'"><span>'+o.e+'</span><small>'+o.n+'</small></button>').join('')+'</div>'}
+ else{const o=OBJ[pickObj],opp=G.players.map((p,i)=>({p,i})).filter(x=>x.i>0);
+  body.innerHTML='<div class="trHint">Throw '+o.e+' '+o.n+' at:</div><div class="trTargets">'+opp.map(x=>'<button data-t="'+x.i+'"><span class="pav">'+esc(window.avOf?avOf(x.p,x.i):x.p.name[0])+'</span>'+esc(x.p.name)+'</button>').join('')+'</div><button class="trBack" data-back="1">◀ Back</button>'}}
+function trayBuild(){const t=$('emoTray');if(!t||t.dataset.v17)return;t.dataset.v17='1';
+ t.innerHTML='<div class="trTabs"><button class="on" data-tab="emo">😊 Emotes</button><button data-tab="thr">🎯 Throw</button></div><div id="trBody"></div>';
+ t.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;pickObj=-1;trayRender();return}
+  if(b.dataset.e!==undefined){const now=Date.now();if(now-lastEmo<1500){try{toast('Wait a moment…')}catch(e){}return}lastEmo=now;t.classList.remove('show');const i=+b.dataset.e;
+   if(isOnline()&&window.mpSendEmote)mpSendEmote(i);else window.onEmote({id:'local',name:'',text:'§E:'+i,local:true});return}
+  if(b.dataset.o!==undefined){pickObj=+b.dataset.o;trayRender();return}
+  if(b.dataset.back){pickObj=-1;trayRender();return}
+  if(b.dataset.t!==undefined){const oi=pickObj;pickObj=-1;t.classList.remove('show');doThrow(oi,+b.dataset.t);return}};
+ const btn=$('emoBtn');if(btn)btn.addEventListener('click',()=>{pickObj=-1;setTimeout(trayRender,0)});trayRender()}
+setInterval(()=>{if($('emoTray')&&!$('emoTray').dataset.v17)trayBuild()},400);
+window.__remiTalk={TXT,PRE,TAIL,compose,render,encode,speak,OBJ,playThrow,sfx,recent};
+
 })();
 </script>
 </body>
